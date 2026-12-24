@@ -23,7 +23,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Chess Bot</h1>
     <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
 
-    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A hand knocks over the king with a queen, sets the queen down, takes the king away, and repeats, drawn in glowing letters." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
+    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="Two players take turns: each knocks over the other’s piece, sets theirs down and takes the fallen piece away, back and forth, drawn in glowing letters." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
     <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next move: building it. Your turn to wait.</div>
 
     <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
@@ -48,10 +48,10 @@ class Component extends DCLogic {
       o.restore();
     };
     const finger = (pts, w) => { o.lineWidth = w; o.lineCap = 'round'; o.lineJoin = 'round'; o.beginPath(); o.moveTo(pts[0], pts[1]); o.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); o.stroke(); };
-    const hand = () => {
-      o.fillStyle = '#F2A9C4'; o.beginPath(); o.moveTo(95, -135); o.lineTo(520, -560); o.lineTo(585, -495); o.lineTo(160, -70); o.closePath(); o.fill();
-      o.fillStyle = '#FFE3EE'; o.beginPath(); o.moveTo(95, -135); o.lineTo(160, -70); o.lineTo(180, -90); o.lineTo(115, -155); o.closePath(); o.fill();
-      const sk = o.createLinearGradient(-20, -140, 160, 0); sk.addColorStop(0, '#E2A57B'); sk.addColorStop(1, '#9C6444');
+    const hand = (HC) => {
+      o.fillStyle = HC.sleeve; o.beginPath(); o.moveTo(95, -135); o.lineTo(520, -560); o.lineTo(585, -495); o.lineTo(160, -70); o.closePath(); o.fill();
+      o.fillStyle = HC.cuff; o.beginPath(); o.moveTo(95, -135); o.lineTo(160, -70); o.lineTo(180, -90); o.lineTo(115, -155); o.closePath(); o.fill();
+      const sk = o.createLinearGradient(-20, -140, 160, 0); sk.addColorStop(0, HC.s0); sk.addColorStop(1, HC.s1);
       o.fillStyle = sk; o.strokeStyle = sk;
       o.beginPath(); o.ellipse(70, -92, 78, 56, -0.7, 0, 7); o.fill();
       finger([40, -120, -10, -110, -14, -40], 30);
@@ -62,38 +62,42 @@ class Component extends DCLogic {
     const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
     const lerp = (a, b, k) => a + (b - a) * k;
     const L3 = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)];
-    const KS = 1.35, PV = [XS - 78, BOARD], FALL = -1.5;
+    const PV = [XS - 78, BOARD], FALL = -1.5;
     const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
     const g0 = rot(FALL, 78, -200); const GRAB = [PV[0] + g0[0], PV[1] + g0[1] - 40, 0];
-    const OFF = [1750, -330, 0.2], RDY = [1260, -40, 0.35], HIT = [770, 135, 0.62], FOL = [700, 175, 0.78], PUT = [XS + 40, BOARD - 290, 0];
-    const SP = 1250, CYC = 6.4;
+    const OFF = [1750, -330, 0.2], RDY = [1260, -40, 0.35], HIT = [770, 135, 0.62], FOL = [700, 175, 0.78], PUT = [XS, BOARD - 290, 0];
+    const CYC = 5.6;
+    const YOU = { sleeve: '#F2A9C4', cuff: '#FFE3EE', s0: '#E2A57B', s1: '#9C6444' };
+    const OPP = { sleeve: '#7FA2FF', cuff: '#DDE8FF', s0: '#F4CFAE', s1: '#B98761' };
+    const KINGP = [KING, '#EBD9FF', '#7A5AB8', false], QUEENP = [QUEEN, '#C8FFF2', '#3E9A8E', true];
+    const draw = (P) => piece(P[0], P[1], P[2], P[3]);
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const k = (ts / 1000) % CYC;
+      const t = ts / 1000, rnd = Math.floor(t / CYC), k = t % CYC, side = rnd % 2;
+      const STAND = side ? QUEENP : KINGP, HELD = side ? KINGP : QUEENP, HC = side ? OPP : YOU;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH);
       o.setTransform(SC, 0, 0, SC, 0, 0);
-      const slide = ease(Math.min(1, k / 1.0));
-      // last cycle's queen slides away, new king slides in
-      if (k < 1.0) { o.save(); o.translate(PUT[0] - SP * slide, BOARD); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
-      let kingAng = 0, kingHeld = false;
-      if (k > 2.0) { const a = Math.min(1, (k - 2.0) / 0.55); kingAng = FALL * a * a; if (a >= 1) kingAng = FALL + Math.sin(Math.min(1, (k - 2.55) / 0.3) * Math.PI) * 0.07; }
-      if (k > 4.4) kingHeld = true;
-      if (!kingHeld) { o.save(); o.translate(PV[0] + SP * (1 - slide), BOARD); o.rotate(kingAng); o.translate(78, 0); piece(KING, '#EBD9FF', '#7A5AB8', false); o.restore(); }
-      let hp, holdQ = true;
+      if (side) { o.translate(XS * 2, 0); o.scale(-1, 1); }
+      let ang = 0;
+      if (k > 2.0) { const a = Math.min(1, (k - 2.0) / 0.55); ang = FALL * a * a; if (a >= 1) ang = FALL + Math.sin(Math.min(1, (k - 2.55) / 0.3) * Math.PI) * 0.07; }
+      const held = k > 4.4;
+      if (!held) { o.save(); o.translate(PV[0], BOARD); o.rotate(ang); o.translate(78, 0); draw(STAND); o.restore(); }
+      let hp, holdP = true;
       if (k < 1.0) hp = L3(OFF, RDY, ease(k / 1.0));
       else if (k < 2.0) hp = L3(RDY, HIT, Math.pow((k - 1.0) / 1.0, 2.2));
       else if (k < 2.4) hp = L3(HIT, FOL, ease((k - 2.0) / 0.4));
       else if (k < 3.2) hp = L3(FOL, PUT, ease((k - 2.4) / 0.8));
-      else if (k < 3.5) { hp = L3(PUT, [PUT[0] + 20, PUT[1] - 60, 0], ease((k - 3.2) / 0.3)); holdQ = false; }
-      else if (k < 4.4) { hp = L3([PUT[0] + 20, PUT[1] - 60, 0], GRAB, ease((k - 3.5) / 0.9)); holdQ = false; }
-      else { hp = L3(GRAB, OFF, ease((k - 4.4) / 1.4)); holdQ = false; }
-      if (!holdQ) { o.save(); o.translate(PUT[0], BOARD); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
+      else if (k < 3.5) { hp = L3(PUT, [PUT[0] + 20, PUT[1] - 60, 0], ease((k - 3.2) / 0.3)); holdP = false; }
+      else if (k < 4.4) { hp = L3([PUT[0] + 20, PUT[1] - 60, 0], GRAB, ease((k - 3.5) / 0.9)); holdP = false; }
+      else { hp = L3(GRAB, OFF, ease((k - 4.4) / 1.2)); holdP = false; }
+      if (!holdP) { o.save(); o.translate(PUT[0], BOARD); draw(HELD); o.restore(); }
       o.save(); o.translate(hp[0], hp[1]); o.rotate(hp[2]);
-      if (holdQ) { o.save(); o.translate(0, 290); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
-      if (kingHeld) { const ka = lerp(FALL, -0.35, ease((k - 4.4) / 1.0)); o.save(); o.translate(0, 40); o.rotate(ka); o.translate(0, 200); piece(KING, '#EBD9FF', '#7A5AB8', false); o.restore(); }
-      hand(); o.restore();
+      if (holdP) { o.save(); o.translate(0, 290); draw(HELD); o.restore(); }
+      if (held) { const ka = lerp(FALL, -0.35, ease((k - 4.4) / 1.0)); o.save(); o.translate(0, 40); o.rotate(ka); o.translate(0, 200); draw(STAND); o.restore(); }
+      hand(HC); o.restore();
+      o.setTransform(SC, 0, 0, SC, 0, 0);
       // board with moving marks
       o.fillStyle = 'rgba(201,166,240,0.55)'; o.fillRect(0, BOARD, 1672, 6);
             o.setTransform(1, 0, 0, 1, 0, 0);
