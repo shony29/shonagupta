@@ -224,7 +224,7 @@ class Component extends DCLogic {
       if (inLeaf) { c = h > 0.72 ? [236, 150, 192] : mix([60, 34, 98], [104, 62, 150], hash(x + Math.floor(t * 2), y) * 0.6); }
       else if (u > 0.86 && u < 0.895 && v > 0.18 && v < 0.9) { c = [34, 22, 56]; ch = '#'; }
       else if (u > 0.66 && u < 0.88 && Math.abs(v - branchY) < 0.014) { c = [40, 26, 64]; ch = '='; }
-      else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < 0.004 || Math.abs(u - (0.765 + sway)) < 0.004)) { c = [246, 216, 226]; ch = '|'; }
+      else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < 0.004 || Math.abs(u - (0.765 + sway)) < 0.004)) { c = [196, 168, 196]; ch = '|'; }
       else if (v >= 0.67 && v < 0.69 && u > 0.708 + sway && u < 0.772 + sway) { c = [255, 201, 168]; ch = '='; }
       else if (bush) { c = h > 0.93 ? [246, 170, 205] : [54, 34, 90]; ch = h > 0.93 ? '*' : (h > 0.5 ? ',' : '\''); }
       else if (v < HZ) {
@@ -269,7 +269,7 @@ class Component extends DCLogic {
           if (slot === undefined) { slot = amap.size; amap.set(key, slot); const sx = (slot % 64) * AS, sy = Math.floor(slot / 64) * AS; actx.fillStyle = '#120C22'; actx.fillRect(sx, sy, AS, AS); actx.fillStyle = col; actx.fillText(ch, sx, sy); }
           g.drawImage(atlas, (slot % 64) * AS, Math.floor(slot / 64) * AS, AS, AS, x * Cp, y * Cp, AS, AS); } }
     }
-    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } this.glN = (this.glN || 0) + 1; if (this.glN % 3 === 1) { const gx = this.gl.getContext('2d'); gx.filter = 'blur(1.3px)'; gx.clearRect(0, 0, gw, gh); gx.drawImage(cv, 0, 0, gw, gh); } }
+    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } { const gx = this.gl.getContext('2d'); gx.filter = 'blur(1.3px)'; gx.clearRect(0, 0, gw, gh); gx.drawImage(cv, 0, 0, gw, gh); } }
   }
   renderVals() {
     if (!this._ref) this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); };
