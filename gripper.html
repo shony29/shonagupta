@@ -48,7 +48,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
       <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A robotic end effector that packs warehouse orders.</p>
       <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Autodesk Inventor · Python · Quanser QArm · ENGINEER 1P13 Project 1 · Fall 2026</p>
 
-      <canvas ref="{{cvRef}}" width="1520" height="390" role="img" aria-label="Glowing-letter rack and pinion: the gear turns, the two racks slide in opposite directions and the gripper arms open and close." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 390; display: block"></canvas>
+      <canvas ref="{{cvRef}}" width="1520" height="390" role="img" aria-label="Glowing-letter rack and pinion: the gear turns, the rack slides its jaw toward the fixed arm and grips a sponge, then opens again." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 390; display: block"></canvas>
       <section id="gr-overview" style="margin-top: 40px">
         <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> A 3D-printed rack-and-pinion gripper and a Python program that pack customer orders on a robotic arm. It packed 5 of our 6 test items, and the software ran from login to order summary.</p>
         <img class="img" src="/assets/gripper-final.jpg" alt="CAD model of the final gripper: a gear between a sliding rack and a fixed arm, mounted on the QArm" style="margin-top: 28px">
@@ -203,31 +203,28 @@ class Component extends DCLogic {
     const CW = 12, RH = 15, W = 126, H = 26, OW = W * 4, OH = H * 4, SCX = OW / 1520, SCY = OH / 390;
     const off = document.createElement('canvas'); off.width = OW; off.height = OH;
     const o = off.getContext('2d', { willReadFrequently: true });
-    const CX = 760, CY = 152, PR = 56, TEETH = 18, A = 150, RL = 520, TH = 13;
-    const steel = (x0, x1) => { const gr = o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); return gr; };
-    const rack = (x, y, h, teethUp) => {
-      o.fillStyle = steel(y, y + h); o.fillRect(x, y, RL, h);
-      o.beginPath(); for (let tx = x; tx < x + RL; tx += 2 * Math.PI * PR / TEETH) { const ty = teethUp ? y : y + h; const d = teethUp ? -TH : TH; o.moveTo(tx, ty); o.lineTo(tx + 9, ty + d); o.lineTo(tx + 15, ty + d); o.lineTo(tx + 24, ty); } o.closePath(); o.fill();
-    };
-    const arm = (x, y0, y1, w, padLeft) => {
-      o.fillStyle = steel(0, 0); const gr = o.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); o.fillStyle = gr; o.fillRect(x, y0, w, y1 - y0);
-      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(padLeft ? x - 14 : x + w - 4, y1 - 90, 18, 84, 8); o.fill();
-    };
+    const CX = 850, CY = 140, PR = 56, TEETH = 18, A = 120, RL = 520, TH = 13;
+    const steel = (x0, x1, h) => { const gr = h ? o.createLinearGradient(x0, 0, x1, 0) : o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); return gr; };
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, sv = Math.sin(t * 1.1), d = A * Math.max(-1, Math.min(1, sv * 1.25)), ang = d / PR;
+      const t = ts / 1000, sv = Math.sin(t * 1.1), d = A + A * Math.max(-1, Math.min(1, sv * 1.25)), ang = -d / PR;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH); o.setTransform(SCX, 0, 0, SCY, 0, 0);
-      // sponge being gripped
-      o.fillStyle = '#FFD36E'; o.fillRect(CX - 120, 300, 240, 72);
-      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(CX - 100 + i * 32, 318 + (i % 2) * 18, 10, 8);
-      // upper rack (moves +d) with right arm, lower rack (moves -d) with left arm
-      const ux = CX - RL / 2 + 70 + d, lx = CX - RL / 2 - 70 - d;
-      rack(ux, CY - PR - TH - 40, 40, false);
-      arm(ux + RL - 46, CY - PR - TH - 40, 384, 46, true);
-      rack(lx, CY + PR + TH, 40, true);
-      arm(lx, CY + PR + TH, 384, 46, false);
+      // mounting plate, fixed arm and pinion axle
+      o.fillStyle = '#8A7AB8'; o.fillRect(110, 18, 900, 36);
+      o.fillStyle = steel(150, 196, true); o.fillRect(150, 54, 46, 330);
+      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(192, 294, 18, 84, 8); o.fill();
+      o.fillStyle = '#8A7AB8'; o.fillRect(CX - 10, 54, 20, CY - 54);
+      // sponge
+      o.fillStyle = '#FFD36E'; o.fillRect(212, 300, 240, 72);
+      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(232 + i * 32, 318 + (i % 2) * 18, 10, 8);
+      // sliding rack: toothed bar with the jaw at its left end
+      const rx = 468 + d, ry = CY + PR + TH;
+      o.fillStyle = steel(ry, ry + 40); o.fillRect(rx, ry, RL, 40);
+      o.beginPath(); for (let tx = rx + 60; tx < rx + RL; tx += 2 * Math.PI * PR / TEETH) { o.moveTo(tx, ry); o.lineTo(tx + 9, ry - TH); o.lineTo(tx + 15, ry - TH); o.lineTo(tx + 24, ry); } o.closePath(); o.fill();
+      o.fillStyle = steel(rx, rx + 46, true); o.fillRect(rx, ry, 46, 384 - ry);
+      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(rx - 14, 294, 18, 84, 8); o.fill();
       // pinion
       o.save(); o.translate(CX, CY); o.rotate(ang);
       const gr = o.createRadialGradient(-20, -20, 10, 0, 0, PR + TH); gr.addColorStop(0, '#FFE3EE'); gr.addColorStop(1, '#C77BA0'); o.fillStyle = gr;
