@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Bot · Shona Gupta</title>
+<meta name="description" content="Coming soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+</style>
+<style>html{background:#120C22}body{margin:0}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}}</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div style="width: 100%; background-color: #120C22; font-family: 'JetBrains Mono', monospace; color: #E2D8F5">
+  <div style="max-width: 900px; margin: 0 auto; padding: 48px 32px 64px; box-sizing: border-box">
+    <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
+    <div style="margin-top: 22px; display: inline-block; padding: 5px 10px; border: 1px solid rgba(246,170,205,0.6); border-radius: 4px; font-family: 'Silkscreen', monospace; font-size: 11px; color: #F6AACD">Coming soon</div>
+    <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Chess Bot</h1>
+    <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
+
+    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="Two players take turns: each knocks over the other’s piece, sets theirs down and takes the fallen piece away, back and forth, drawn in glowing letters." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
+    <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next move: building it. Your turn to wait.</div>
+
+    <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  begin() {
+    const g = this.cv.getContext('2d');
+    const CW = 14, RH = 17, W = 119, H = 34, OW = W * 4, OH = H * 4, SC = OW / 1672;
+    const off = document.createElement('canvas'); off.width = OW; off.height = OH;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    const BOARD = 420, T = 4, SPEED = 175, XS = 600, P_HIT = 0.38;
+    const KING = [[0, 0], [58, 0], [58, -16], [44, -26], [44, -36], [30, -46], [21, -150], [36, -160], [36, -170], [25, -177], [31, -212], [14, -226], [6, -230], [6, -244], [18, -244], [18, -256], [6, -256], [6, -270], [0, -270]];
+    const QUEEN = [[0, 0], [50, 0], [50, -15], [38, -24], [38, -33], [26, -42], [17, -128], [30, -138], [30, -147], [21, -152], [29, -184], [20, -188], [24, -200], [12, -192], [12, -206], [0, -198]];
+    const FLIP = { on: false };
+    const piece = (pts, col0, col1, crown) => {
+      o.save(); o.scale(1.35, 1.35);
+      const gr = o.createLinearGradient(FLIP.on ? 60 : -60, 0, FLIP.on ? -60 : 60, 0); gr.addColorStop(0, col0); gr.addColorStop(1, col1); o.fillStyle = gr;
+      o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); for (let i = pts.length - 1; i >= 0; i--) o.lineTo(-pts[i][0], pts[i][1]); o.closePath(); o.fill();
+      if (crown) { o.beginPath(); o.arc(0, -210, 8, 0, 7); o.fill(); }
+      o.restore();
+    };
+    const finger = (pts, w) => { o.lineWidth = w; o.lineCap = 'round'; o.lineJoin = 'round'; o.beginPath(); o.moveTo(pts[0], pts[1]); o.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); o.stroke(); };
+    const hand = (HC) => {
+      o.fillStyle = HC.sleeve; o.beginPath(); o.moveTo(95, -135); o.lineTo(520, -560); o.lineTo(585, -495); o.lineTo(160, -70); o.closePath(); o.fill();
+      o.fillStyle = HC.cuff; o.beginPath(); o.moveTo(95, -135); o.lineTo(160, -70); o.lineTo(180, -90); o.lineTo(115, -155); o.closePath(); o.fill();
+      const sk = o.createLinearGradient(-20, -140, 160, 0); sk.addColorStop(0, HC.s0); sk.addColorStop(1, HC.s1);
+      o.fillStyle = sk; o.strokeStyle = sk;
+      o.beginPath(); o.ellipse(70, -92, 78, 56, -0.7, 0, 7); o.fill();
+      finger([40, -120, -10, -110, -14, -40], 30);
+      finger([-14, -40, -16, -18, -6, -4], 27);
+      finger([62, -118, 20, -100, 16, -52], 28);
+      finger([110, -40, 70, 0, 16, 2], 28);
+    };
+    const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const L3 = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)];
+    const PV = [XS - 78, BOARD], FALL = -1.5;
+    const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    const g0 = rot(FALL, 78, -200); const GRAB = [PV[0] + g0[0], PV[1] + g0[1] - 40, 0];
+    const OFF = [1750, -330, 0.2], RDY = [1260, -40, 0.35], HIT = [770, 135, 0.62], FOL = [700, 175, 0.78], PUT = [XS, BOARD - 290, 0];
+    const CYC = 5.6;
+    const YOU = { sleeve: '#F2A9C4', cuff: '#FFE3EE', s0: '#E2A57B', s1: '#9C6444' };
+    const OPP = { sleeve: '#7FA2FF', cuff: '#DDE8FF', s0: '#FCE6D4', s1: '#D8AE90' };
+    const KINGP = [KING, '#EBD9FF', '#7A5AB8', false], QUEENP = [QUEEN, '#C8FFF2', '#3E9A8E', true];
+    const draw = (P) => piece(P[0], P[1], P[2], P[3]);
+    let lastF = 0;
+    const loop = (ts) => {
+      if (!this.cv) return;
+      if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
+      const t = ts / 1000, rnd = Math.floor(t / CYC), k = t % CYC, side = rnd % 2;
+      const STAND = side ? QUEENP : KINGP, HELD = side ? KINGP : QUEENP, HC = side ? OPP : YOU;
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH);
+      o.setTransform(SC, 0, 0, SC, 0, 0);
+      FLIP.on = !!side; if (side) { o.translate(XS * 2, 0); o.scale(-1, 1); }
+      let ang = 0;
+      if (k > 2.0) { const a = Math.min(1, (k - 2.0) / 0.55); ang = FALL * a * a; if (a >= 1) ang = FALL + Math.sin(Math.min(1, (k - 2.55) / 0.3) * Math.PI) * 0.07; }
+      const held = k > 4.4;
+      if (!held) { o.save(); o.translate(PV[0], BOARD); o.rotate(ang); o.translate(78, 0); draw(STAND); o.restore(); }
+      let hp, holdP = true;
+      if (k < 1.0) hp = L3(OFF, RDY, ease(k / 1.0));
+      else if (k < 2.0) hp = L3(RDY, HIT, Math.pow((k - 1.0) / 1.0, 2.2));
+      else if (k < 2.4) hp = L3(HIT, FOL, ease((k - 2.0) / 0.4));
+      else if (k < 3.2) hp = L3(FOL, PUT, ease((k - 2.4) / 0.8));
+      else if (k < 3.5) { hp = L3(PUT, [PUT[0] + 20, PUT[1] - 60, 0], ease((k - 3.2) / 0.3)); holdP = false; }
+      else if (k < 4.4) { hp = L3([PUT[0] + 20, PUT[1] - 60, 0], GRAB, ease((k - 3.5) / 0.9)); holdP = false; }
+      else { hp = L3(GRAB, OFF, ease((k - 4.4) / 1.2)); holdP = false; }
+      if (!holdP) { o.save(); o.translate(PUT[0], BOARD); draw(HELD); o.restore(); }
+      o.save(); o.translate(hp[0], hp[1]); o.rotate(hp[2]);
+      if (holdP) { o.save(); o.translate(0, 290); draw(HELD); o.restore(); }
+      if (held) { const ka = lerp(FALL, -0.35, ease((k - 4.4) / 1.0)); o.save(); o.translate(0, 40); o.rotate(ka); o.translate(0, 200); draw(STAND); o.restore(); }
+      hand(HC); o.restore();
+      o.setTransform(SC, 0, 0, SC, 0, 0);
+      // board with moving marks
+      o.fillStyle = 'rgba(201,166,240,0.55)'; o.fillRect(0, BOARD, 1672, 6);
+            o.setTransform(1, 0, 0, 1, 0, 0);
+      const by = Math.round(BOARD * SC) + 2, rh = OH - by;
+      o.save(); o.globalAlpha = 0.28; o.translate(0, by * 2); o.scale(1, -1); o.drawImage(off, 0, by - rh, OW, rh, 0, by - rh, OW, rh); o.restore();
+      const px = o.getImageData(0, 0, OW, OH).data;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+      g.clearRect(0, 0, 1672, 572);
+      g.font = '700 16px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      const ramp = ' .:-=+*#%@';
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let r = 0, gg = 0, b = 0, a = 0;
+        for (let sy = 1; sy < 4; sy += 2) for (let sx = 1; sx < 4; sx += 2) { const i = ((y * 4 + sy) * OW + x * 4 + sx) * 4; const al = px[i + 3] / 255; r += px[i] * al; gg += px[i + 1] * al; b += px[i + 2] * al; a += al; }
+        if (a < 0.08) continue;
+        r /= a; gg /= a; b /= a; a /= 4;
+        const L = Math.min(1, ((0.3 * r + 0.59 * gg + 0.11 * b) / 255) * (0.35 + 0.65 * a) * 1.15);
+        const ch = ramp[Math.max(1, Math.min(ramp.length - 1, Math.floor(L * ramp.length)))];
+        g.fillStyle = 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')'; g.globalAlpha = Math.min(1, 0.35 + a);
+        g.fillText(ch, x * CW + 2, y * RH);
+      }
+      g.globalAlpha = 1;
+      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); bl.width = 418; bl.height = 143; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, 418, 143); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(bl, 0, 0, 1672, 572); g.restore();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+  componentWillUnmount() { this.stop(); }
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { this.stop(); this.cv = el; if (el) this.begin(); };
+    return { cvRef: this._ref };
+  }
+}
+
+mountDC(document.getElementById('app'), Component);
+document.addEventListener('click',function(e){const a=e.target.closest('a[href="#top"]');if(!a)return;e.preventDefault();const y0=scrollY,t0=performance.now(),D=Math.min(450,180+y0/20);const step=(n)=>{const k=Math.min(1,(n-t0)/D),e2=1-Math.pow(1-k,3);scrollTo(0,y0*(1-e2));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+</script>
+</body>
+</html>
