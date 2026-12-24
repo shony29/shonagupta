@@ -40,9 +40,10 @@ class Component extends DCLogic {
     const BOARD = 420, T = 4, SPEED = 175, XS = 600, P_HIT = 0.38;
     const KING = [[0, 0], [58, 0], [58, -16], [44, -26], [44, -36], [30, -46], [21, -150], [36, -160], [36, -170], [25, -177], [31, -212], [14, -226], [6, -230], [6, -244], [18, -244], [18, -256], [6, -256], [6, -270], [0, -270]];
     const QUEEN = [[0, 0], [50, 0], [50, -15], [38, -24], [38, -33], [26, -42], [17, -128], [30, -138], [30, -147], [21, -152], [29, -184], [20, -188], [24, -200], [12, -192], [12, -206], [0, -198]];
+    const FLIP = { on: false };
     const piece = (pts, col0, col1, crown) => {
       o.save(); o.scale(1.35, 1.35);
-      const gr = o.createLinearGradient(-60, 0, 60, 0); gr.addColorStop(0, col0); gr.addColorStop(1, col1); o.fillStyle = gr;
+      const gr = o.createLinearGradient(FLIP.on ? 60 : -60, 0, FLIP.on ? -60 : 60, 0); gr.addColorStop(0, col0); gr.addColorStop(1, col1); o.fillStyle = gr;
       o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); for (let i = pts.length - 1; i >= 0; i--) o.lineTo(-pts[i][0], pts[i][1]); o.closePath(); o.fill();
       if (crown) { o.beginPath(); o.arc(0, -210, 8, 0, 7); o.fill(); }
       o.restore();
@@ -79,7 +80,7 @@ class Component extends DCLogic {
       const STAND = side ? QUEENP : KINGP, HELD = side ? KINGP : QUEENP, HC = side ? OPP : YOU;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH);
       o.setTransform(SC, 0, 0, SC, 0, 0);
-      if (side) { o.translate(XS * 2, 0); o.scale(-1, 1); }
+      FLIP.on = !!side; if (side) { o.translate(XS * 2, 0); o.scale(-1, 1); }
       let ang = 0;
       if (k > 2.0) { const a = Math.min(1, (k - 2.0) / 0.55); ang = FALL * a * a; if (a >= 1) ang = FALL + Math.sin(Math.min(1, (k - 2.55) / 0.3) * Math.PI) * 0.07; }
       const held = k > 4.4;
