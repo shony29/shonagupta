@@ -118,7 +118,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
       <p style="margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: #F3E6FF">Thanks, {{who}}. Your bottle is drifting toward my inbox, and I’ll write back to <span style="color: #FFC9A8">{{replyTo}}</span>.</p>
       <div style="display: flex; gap: 12px; margin-top: 24px">
         <button type="button" onClick="{{again}}" style="min-height: 48px; padding: 0 18px; background: #F6D8E2; border: 0; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer; box-shadow: 4px 4px 0 #5A3CC8">Send another</button>
-        <button type="button" onClick="{{home}}" style="min-height: 48px; padding: 0 18px; border: 3px solid #F6D8E2; background: transparent; color: #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer">Back to the lake</button>
+        <button type="button" onClick="{{home}}" style="min-height: 48px; padding: 0 18px; border: 3px solid #F6D8E2; background: transparent; color: #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer">Back to home</button>
       </div>
     </div>
   </sc-if>
@@ -164,11 +164,11 @@ class Component extends DCLogic {
       return mix([233, 140, 184], [255, 196, 160], Math.min(1, (v - 0.55) / 0.07));
     };
     const SX = 0.62, SY = 0.565, HZ = 0.62;
-    const tossing = this.state.phase === 'toss' || this.state.phase === 'done';
-    const age = tossing ? (this.reduced() ? 9 : t - this.t0) : -1;
+    this.bottles = (this.bottles || []).filter((b) => t - b.t0 < 8);
+    const ages = this.reduced() ? [] : this.bottles.map((b) => t - b.t0);
     const LX = 0.74, LY = 0.82;
     const ov = {};
-    if (age >= 0) {
+    if (ages.length) {
       const B = ['..kkk..', '..kkk..', '..gag..', '..gag..', '.gaaag.', 'gahaaag', 'gahppag', 'gaqppag', 'gaqppag', 'gaqppag', 'gahppag', 'gaappag', '.ggggg.'];
       const pal = { k: [196, 122, 70], g: [210, 246, 236], a: [190, 236, 226], h: [255, 255, 255], p: [240, 220, 176], q: [200, 170, 120] };
       const chs = { k: '%', g: '#', a: '+', h: '|', p: '@', q: '=' };
@@ -186,6 +186,7 @@ class Component extends DCLogic {
         if (!n) ov[cx + ',' + cy] = { c: [255, 240, 214], ch: '+', a };
       };
       const sx = cx(0.9), sy = cy(0.9), lx = cx(LX), ly = cy(LY), fx = cx(SX) + 5, fy = cy(HZ) + 1;
+      ages.forEach((age) => {
       if (age < 1.1) {
         const k = age / 1.1, X = Math.round(sx + (lx - sx) * k), Y = Math.round(sy + (ly - sy) * k - Math.sin(k * Math.PI) * 0.3 * sh / C);
         put(X, Y, -0.5 - k * Math.PI * 2.2, 1);
@@ -197,6 +198,7 @@ class Component extends DCLogic {
         put(X, Y, -1.25 + Math.sin(t * 2.2) * 0.14 + (age < 1.6 ? (1.6 - age) * 0.8 : 0), blink, Y + 1, age > 6.0 ? 0.06 : sc);
       }
       if (age > 1.1 && age < 1.8) { const a = (age - 1.1) / 0.7; for (let i = 0; i < 9; i++) { const ang = Math.PI * (0.15 + 0.7 * i / 8); ov[Math.round(lx + Math.cos(ang) * 7 * a) + ',' + Math.round(ly - Math.sin(ang) * 9 * a + 6 * a * a)] = { c: [255, 243, 248], ch: i % 2 ? '.' : '*', a: 1 - a * 0.5 }; } }
+      });
       this.vanish = [fx, fy];
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -226,6 +228,7 @@ class Component extends DCLogic {
         const w = 0.025 + k * 0.09, rip = Math.sin(v * 140 - t * 3 + u * 14 + h * 2);
         if (Math.abs(u - SX) < w && rip > 0.05) { c = mix([255, 206, 166], c, k * 0.55); ch = '~'; }
         else if (rip > 0.92) { c = mix(c, [246, 216, 226], 0.35); ch = '-'; }
+        for (const age of ages) {
         if (age > 1.1 && age < 3.4) {
           const a = age - 1.1, ex = (u - LX) * AR, ey = (v - LY) * 3.2, r = Math.sqrt(ex * ex + ey * ey);
           [0, 0.35, 0.7].forEach(o => { const R = (a - o) * 0.09; if (R > 0 && Math.abs(r - R) < 0.008) { c = mix(c, [255, 230, 240], Math.max(0, 0.6 - a / 3.8)); ch = '~'; } });
@@ -233,6 +236,7 @@ class Component extends DCLogic {
         if (age > 6.6 && age < 7.8 && this.vanish) {
           const a = age - 6.6, ex = (x - this.vanish[0]) * C / sw * AR, ey = (y - this.vanish[1]) * C / sh * 3.2, r = Math.sqrt(ex * ex + ey * ey), R = a * 0.025;
           if (Math.abs(r - R) < 0.01) { c = mix(c, [255, 243, 248], Math.max(0, 0.8 - a / 2)); ch = '~'; }
+        }
         }
       }
       const o = ov[x + ',' + y];
@@ -246,7 +250,6 @@ class Component extends DCLogic {
         const key = ch + col, i = y * W + x;
         if (prev[i] !== key) { prev[i] = key; g.fillStyle = '#120C22'; g.fillRect(x * C, y * C, C, C); g.fillStyle = col; g.fillText(ch, x * C, y * C); } }
     }
-    if (age > 7.8 && this.state.phase === 'toss' && !this.doneSent) { this.doneSent = true; this.setState({ phase: 'done' }); }
     if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } this.gl.getContext('2d').drawImage(cv, 0, 0, gw, gh); }
   }
   renderVals() {
@@ -274,11 +277,14 @@ class Component extends DCLogic {
         fetch('https://formsubmit.co/ajax/shuchig2910@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ _subject: 'A message in a bottle from ' + nm, _template: 'table', _captcha: 'false', name: nm, email: this.state.email.trim(), message: this.state.msg.trim() }) })
           .then((r) => r.json()).then((d) => { if (!d || (d.success !== true && d.success !== 'true')) throw new Error((d && d.message) || 'failed'); })
-          .catch(() => { clearTimeout(this.tm); this.setState({ phase: 'write', err: 'The bottle didn’t make it. Try again, or email me at shuchig2910@gmail.com.' }); });
-        if (this.reduced()) { this.t0 = 0; this.setState({ phase: 'done' }); this.draw(9); return; }
+          .catch(() => { clearTimeout(this.tm); clearTimeout(this.tm2); this.setState({ phase: 'write', err: 'The bottle didn’t make it. Try again, or email me at shuchig2910@gmail.com.' }); });
+        if (this.reduced()) { this.setState({ phase: 'done' }); return; }
         this.setState({ phase: 'seal' });
         clearTimeout(this.tm);
-        this.tm = setTimeout(() => { this.t0 = this.now; this.setState({ phase: 'toss' }); }, 820);
+        this.tm = setTimeout(() => {
+          this.bottles = (this.bottles || []).concat({ t0: this.now }); this.setState({ phase: 'toss' });
+          clearTimeout(this.tm2); this.tm2 = setTimeout(() => { if (this.state.phase === 'toss') this.setState({ phase: 'done' }); }, 1150);
+        }, 820);
       },
       who: this.state.name.trim() || 'friend', replyTo: this.state.email.trim(),
       again: () => this.setState({ phase: 'write', msg: '' }),
