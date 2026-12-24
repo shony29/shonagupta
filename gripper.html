@@ -48,7 +48,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
       <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A robotic end effector that packs warehouse orders.</p>
       <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Autodesk Inventor · Python · Quanser QArm · ENGINEER 1P13 Project 1 · Fall 2026</p>
 
-      <canvas ref="{{cvRef}}" width="1520" height="390" role="img" aria-label="Glowing-letter rack and pinion: the gear turns, the rack slides its jaw toward the fixed arm and grips a sponge, then opens again." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 390; display: block"></canvas>
+      <canvas ref="{{cvRef}}" width="1520" height="390" role="img" aria-label="Glowing-letter rack and pinion in a 3D view from the top, front and right: the gear turns and the rack slides back and forth." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 390; display: block"></canvas>
       <section id="gr-overview" style="margin-top: 40px">
         <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> A 3D-printed rack-and-pinion gripper and a Python program that pack customer orders on a robotic arm. It packed 5 of our 6 test items, and the software ran from login to order summary.</p>
         <img class="img" src="/assets/gripper-final.jpg" alt="CAD model of the final gripper: a gear between a sliding rack and a fixed arm, mounted on the QArm" style="margin-top: 28px">
@@ -200,42 +200,32 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 class Component extends DCLogic {
   begin() {
     const g = this.cv.getContext('2d');
-    const CW = 12, RH = 15, W = 126, H = 26, OW = W * 4, OH = H * 4, SCX = OW / 1520, SCY = OH / 390;
+    const CW = 9, RH = 11, W = 168, H = 35, OW = W * 4, OH = H * 4, SCX = OW / 1520, SCY = OH / 390;
     const off = document.createElement('canvas'); off.width = OW; off.height = OH;
     const o = off.getContext('2d', { willReadFrequently: true });
-    const CX = 520, CY = 150, PR = 56, TEETH = 18, A = 100, RL = 460, TH = 13;
-    const steel = (x0, x1, h, c0, c1) => { const gr = h ? o.createLinearGradient(x0, 0, x1, 0) : o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, c0 || '#EDE6FA'); gr.addColorStop(1, c1 || '#8F82AE'); return gr; };
+    const R = 78, TEETH = 12, TH = 28, Z = 40, RL = 440, RW = 50, A = 90;
+    const iso = (x, y, z) => [740 + ((x - y) * 0.866) * 1.2, 128 + ((x + y) * 0.5 - z) * 1.2];
+    const gearPts = (ang) => { const pts = []; for (let i = 0; i < TEETH; i++) { const a0 = ang + i * 2 * Math.PI / TEETH, w = Math.PI / TEETH; [[a0 - w * 0.55, R - 4], [a0 - w * 0.3, R + TH], [a0 + w * 0.3, R + TH], [a0 + w * 0.55, R - 4]].forEach(([a, r]) => pts.push([Math.cos(a) * r, Math.sin(a) * r])); } return pts; };
+    const rackPts = (x0, y0) => { const pts = [[x0, y0 + RW], [x0, y0]]; const pitch = 2 * Math.PI * (R + TH / 2) / TEETH; for (let x = x0 + 8; x < x0 + RL - pitch; x += pitch) { pts.push([x, y0], [x + pitch * 0.3, y0 - TH], [x + pitch * 0.6, y0 - TH], [x + pitch * 0.9, y0]); } pts.push([x0 + RL, y0], [x0 + RL, y0 + RW]); return pts; };
+    const solid = (pts, side, top, edge) => {
+      for (let z = 0; z <= Z; z += 3) { o.fillStyle = z === 0 ? edge : side; o.beginPath(); pts.forEach(([x, y], i) => { const [sx, sy] = iso(x, y, z); i ? o.lineTo(sx, sy) : o.moveTo(sx, sy); }); o.closePath(); o.fill(); }
+      o.fillStyle = top; o.beginPath(); pts.forEach(([x, y], i) => { const [sx, sy] = iso(x, y, Z); i ? o.lineTo(sx, sy) : o.moveTo(sx, sy); }); o.closePath(); o.fill(); o.strokeStyle = edge; o.lineWidth = 7; o.lineJoin = 'round'; o.stroke();
+    };
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, sv = Math.sin(t * 1.1), d = -A + A * Math.max(-1, Math.min(1, sv * 1.25)), ang = d / PR;
+      const t = ts / 1000, d = A * Math.sin(t * 1.0), ang = -d / (R + TH / 2);
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH); o.setTransform(SCX, 0, 0, SCY, 0, 0);
-      // fixed casing: top plate with the fixed arm on the right
-      const top = CY - PR - TH - 44;
-      o.fillStyle = steel(top, top + 40, false, '#D9CFEE', '#7E70A0'); o.fillRect(260, top, 840, 40);
-      o.fillStyle = steel(1054, 1100, true, '#D9CFEE', '#7E70A0'); o.fillRect(1054, top, 46, 384 - top);
-      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(1040, 294, 18, 84, 8); o.fill();
-      o.fillStyle = '#7E70A0'; o.fillRect(CX - 9, top + 40, 18, CY - top - 40);
-      // sponge
-      o.fillStyle = '#FFD36E'; o.fillRect(780, 300, 258, 72);
-      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(800 + i * 34, 318 + (i % 2) * 18, 10, 8);
-      // sliding rack: toothed bar under the pinion, jaw at its right end
-      const lx = 306 + d, ry = CY + PR + TH;
-      o.fillStyle = steel(ry, ry + 40); o.fillRect(lx, ry, RL, 40);
-      o.beginPath(); for (let tx = lx + 10; tx < lx + RL - 70; tx += 2 * Math.PI * PR / TEETH) { o.moveTo(tx, ry); o.lineTo(tx + 9, ry - TH); o.lineTo(tx + 15, ry - TH); o.lineTo(tx + 24, ry); } o.closePath(); o.fill();
-      o.fillStyle = steel(lx + RL - 46, lx + RL, true); o.fillRect(lx + RL - 46, ry, 46, 384 - ry);
-      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(lx + RL - 4, 294, 18, 84, 8); o.fill();
-      // pinion
-      o.save(); o.translate(CX, CY); o.rotate(ang);
-      const gr = o.createRadialGradient(-20, -20, 10, 0, 0, PR + TH); gr.addColorStop(0, '#FFE3EE'); gr.addColorStop(1, '#C77BA0'); o.fillStyle = gr;
-      o.beginPath(); for (let i = 0; i < TEETH * 2; i++) { const a0 = i * Math.PI / TEETH, rr = i % 2 ? PR - 4 : PR + TH; o.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); o.lineTo(Math.cos(a0 + Math.PI / TEETH * 0.6) * rr, Math.sin(a0 + Math.PI / TEETH * 0.6) * rr); } o.closePath(); o.fill();
-      o.fillStyle = '#7A5AB8'; o.beginPath(); o.arc(0, 0, 16, 0, 7); o.fill(); o.fillStyle = '#FFE3EE'; o.fillRect(-4, -16, 8, 12);
-      o.restore();
+      // pinion (behind) then rack (in front)
+      solid(gearPts(ang), '#9A5A80', '#FFC2DC', '#6E3E5E');
+      const hub = iso(0, 0, Z); o.fillStyle = '#7A5AB8'; o.beginPath(); o.ellipse(hub[0], hub[1], 22, 13, 0, 0, 7); o.fill();
+      const mk = iso(Math.cos(ang) * 40, Math.sin(ang) * 40, Z); o.fillStyle = '#FFFFFF'; o.beginPath(); o.ellipse(mk[0], mk[1], 7, 4, 0, 0, 7); o.fill();
+      solid(rackPts(-RL / 2 + d, R + TH + 2), '#6F6290', '#EDE6FA', '#4A3F6E');
       const px = o.getImageData(0, 0, OW, OH).data;
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
       g.clearRect(0, 0, 1520, 390);
-      g.font = '700 14px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      g.font = '700 11px JetBrains Mono, monospace'; g.textBaseline = 'top';
       const ramp = ' .:-=+*#%@';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         let r = 0, gg = 0, b = 0, a = 0;
