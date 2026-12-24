@@ -234,7 +234,7 @@ class Component extends DCLogic {
         else {
           c = sky(v); const glow = Math.max(0, 1 - d / 0.32); c = mix(c, [255, 214, 170], glow * glow * 0.6);
           const st = starMap[okey];
-          if (st || (v < 0.42 && h > 0.991 && !(u > 0.48 && u < 0.67 && v > 0.06 && v < 0.44))) { const b = st ? 0.8 + 0.2 * Math.sin(t * 1.5 + st.k) : 0.45 + 0.4 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = st || b > 0.75 ? '*' : '+'; }
+          if (st || (v < 0.42 && h > 0.996 && !(u > 0.48 && u < 0.67 && v > 0.06 && v < 0.44))) { const b = st ? 0.8 + 0.2 * Math.sin(t * 1.5 + st.k) : 0.45 + 0.4 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = st || b > 0.75 ? '*' : '+'; }
         }
       } else {
         const k = (v - HZ) / (1 - HZ), mv = HZ - (v - HZ) * 0.9;
