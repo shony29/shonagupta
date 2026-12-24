@@ -48,6 +48,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
       <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A robotic end effector that packs warehouse orders.</p>
       <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Autodesk Inventor · Python · Quanser QArm · ENGINEER 1P13 Project 1 · Fall 2026</p>
 
+      <canvas ref="{{cvRef}}" width="1520" height="390" role="img" aria-label="Glowing-letter rack and pinion: the gear turns, the two racks slide in opposite directions and the gripper arms open and close." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 390; display: block"></canvas>
       <section id="gr-overview" style="margin-top: 40px">
         <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> A 3D-printed rack-and-pinion gripper and a Python program that pack customer orders on a robotic arm. It packed 5 of our 6 test items, and the software ran from login to order summary.</p>
         <img class="img" src="/assets/gripper-final.jpg" alt="CAD model of the final gripper: a gear between a sliding rack and a fixed arm, mounted on the QArm" style="margin-top: 28px">
@@ -197,7 +198,68 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 </div>
 <script>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  begin() {
+    const g = this.cv.getContext('2d');
+    const CW = 12, RH = 15, W = 126, H = 26, OW = W * 4, OH = H * 4, SCX = OW / 1520, SCY = OH / 390;
+    const off = document.createElement('canvas'); off.width = OW; off.height = OH;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    const CX = 760, CY = 152, PR = 56, TEETH = 18, A = 150, RL = 520, TH = 13;
+    const steel = (x0, x1) => { const gr = o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); return gr; };
+    const rack = (x, y, h, teethUp) => {
+      o.fillStyle = steel(y, y + h); o.fillRect(x, y, RL, h);
+      o.beginPath(); for (let tx = x; tx < x + RL; tx += 2 * Math.PI * PR / TEETH) { const ty = teethUp ? y : y + h; const d = teethUp ? -TH : TH; o.moveTo(tx, ty); o.lineTo(tx + 9, ty + d); o.lineTo(tx + 15, ty + d); o.lineTo(tx + 24, ty); } o.closePath(); o.fill();
+    };
+    const arm = (x, y0, y1, w, padLeft) => {
+      o.fillStyle = steel(0, 0); const gr = o.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); o.fillStyle = gr; o.fillRect(x, y0, w, y1 - y0);
+      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(padLeft ? x - 14 : x + w - 4, y1 - 90, 18, 84, 8); o.fill();
+    };
+    let lastF = 0;
+    const loop = (ts) => {
+      if (!this.cv) return;
+      if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
+      const t = ts / 1000, sv = Math.sin(t * 1.1), d = A * Math.max(-1, Math.min(1, sv * 1.25)), ang = d / PR;
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH); o.setTransform(SCX, 0, 0, SCY, 0, 0);
+      // sponge being gripped
+      o.fillStyle = '#FFD36E'; o.fillRect(CX - 120, 300, 240, 72);
+      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(CX - 100 + i * 32, 318 + (i % 2) * 18, 10, 8);
+      // upper rack (moves +d) with right arm, lower rack (moves -d) with left arm
+      const ux = CX - RL / 2 + 70 + d, lx = CX - RL / 2 - 70 - d;
+      rack(ux, CY - PR - TH - 40, 40, false);
+      arm(ux + RL - 46, CY - PR - TH - 40, 384, 46, true);
+      rack(lx, CY + PR + TH, 40, true);
+      arm(lx, CY + PR + TH, 384, 46, false);
+      // pinion
+      o.save(); o.translate(CX, CY); o.rotate(ang);
+      const gr = o.createRadialGradient(-20, -20, 10, 0, 0, PR + TH); gr.addColorStop(0, '#FFE3EE'); gr.addColorStop(1, '#C77BA0'); o.fillStyle = gr;
+      o.beginPath(); for (let i = 0; i < TEETH * 2; i++) { const a0 = i * Math.PI / TEETH, rr = i % 2 ? PR - 4 : PR + TH; o.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); o.lineTo(Math.cos(a0 + Math.PI / TEETH * 0.6) * rr, Math.sin(a0 + Math.PI / TEETH * 0.6) * rr); } o.closePath(); o.fill();
+      o.fillStyle = '#7A5AB8'; o.beginPath(); o.arc(0, 0, 16, 0, 7); o.fill(); o.fillStyle = '#FFE3EE'; o.fillRect(-4, -16, 8, 12);
+      o.restore();
+      const px = o.getImageData(0, 0, OW, OH).data;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+      g.clearRect(0, 0, 1520, 390);
+      g.font = '700 14px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      const ramp = ' .:-=+*#%@';
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let r = 0, gg = 0, b = 0, a = 0;
+        for (let sy = 1; sy < 4; sy += 2) for (let sx = 1; sx < 4; sx += 2) { const i = ((y * 4 + sy) * OW + x * 4 + sx) * 4; const al = px[i + 3] / 255; r += px[i] * al; gg += px[i + 1] * al; b += px[i + 2] * al; a += al; }
+        if (a < 0.1) continue;
+        r /= a; gg /= a; b /= a; a /= 4;
+        const L = Math.min(1, ((0.3 * r + 0.59 * gg + 0.11 * b) / 255) * (0.35 + 0.65 * a) * 1.1);
+        g.fillStyle = 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')'; g.globalAlpha = Math.min(1, 0.35 + a);
+        g.fillText(ramp[Math.max(1, Math.min(9, Math.floor(L * 10)))], x * CW + 1, y * RH);
+      }
+      g.globalAlpha = 1;
+      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); bl.width = 380; bl.height = 98; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, 380, 98); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(bl, 0, 0, 1520, 390); g.restore();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+  componentWillUnmount() { this.stop(); }
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { this.stop(); this.cv = el; if (el) this.begin(); };
+    return { cvRef: this._ref };
+  }
 }
 
 mountDC(document.getElementById('app'), Component);
