@@ -279,7 +279,7 @@ class Component extends DCLogic {
     const statusMap = { idle: 'running · the lake is calm', write: 'writing a note…', seal: 'rolling up the note…', toss: 'bottle.drift() · sinking into the sunset', done: 'delivered · the lake is calm again' };
     return {
       cvRef: this._ref, glRef: this._gl,
-      panelCls: (ph === 'write' || ph === 'seal' || ph === 'done') ? 'hid' : '', showNote: ph === 'write' || ph === 'seal', showDone: ph === 'done',
+      panelCls: (ph === 'write' || ph === 'seal' || ph === 'toss' || ph === 'done') ? 'hid' : '', showNote: ph === 'write' || ph === 'seal', showDone: ph === 'done',
       sealCls: ph === 'seal' ? 'seal' : '',
       name: this.state.name, email: this.state.email, msg: this.state.msg, err: this.state.err, bad: this.state.err ? 'true' : 'false',
       typeName: (e) => this.setState({ name: e.target.value }),
