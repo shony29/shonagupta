@@ -149,6 +149,7 @@ class Component extends DCLogic {
     if (cv.width !== pw || cv.height !== phh) { cv.width = pw; cv.height = phh; this.prev = null; }
     const g = cv.getContext('2d'), W = Math.ceil(cw / C), H = Math.ceil(chh / C), AR = 1.6;
     const cx = (u) => Math.round((ox + u * sw) / C), cy = (v) => Math.round((oy + v * sh) / C);
+    const ropeW = Math.max(0.004, 0.5 * C / sw), seatH = Math.max(0.01, 0.5 * C / sh);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); this.stat = new Array(W * H); this.atlasMap = null; g.fillStyle = '#120C22'; g.fillRect(0, 0, cw, chh); }
     const prev = this.prev, stat = this.stat, Cp = C * dpr;
@@ -226,8 +227,8 @@ class Component extends DCLogic {
       if (inLeaf) { c = h > 0.72 ? [236, 150, 192] : mix([60, 34, 98], [104, 62, 150], hash(x + Math.floor(t * 2), y) * 0.6); }
       else if (u > 0.86 && u < 0.895 && v > 0.18 && v < 0.9) { c = [34, 22, 56]; ch = '#'; }
       else if (u > 0.66 && u < 0.88 && Math.abs(v - branchY) < 0.014) { c = [40, 26, 64]; ch = '='; }
-      else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < 0.004 || Math.abs(u - (0.765 + sway)) < 0.004)) { c = [196, 168, 196]; ch = '|'; }
-      else if (v >= 0.67 && v < 0.69 && u > 0.708 + sway && u < 0.772 + sway) { c = [255, 201, 168]; ch = '='; }
+      else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < ropeW || Math.abs(u - (0.765 + sway)) < ropeW)) { c = [196, 168, 196]; ch = '|'; }
+      else if (Math.abs(v - 0.68) < seatH && u > 0.708 + sway && u < 0.772 + sway) { c = [255, 201, 168]; ch = '='; }
       else if (bush) { c = h > 0.93 ? [246, 170, 205] : [54, 34, 90]; ch = h > 0.93 ? '*' : (h > 0.5 ? ',' : '\''); }
       else if (v < HZ) {
         const hill = 0.555 + 0.022 * Math.sin(u * 7 + 1) + 0.012 * Math.sin(u * 19);
