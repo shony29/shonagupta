@@ -208,12 +208,14 @@ class Component extends DCLogic {
       const sway = Math.sin(t * 1.2) * 0.035 * Math.max(0, (v - 0.31) / 0.38);
       const inLeaf = [[0.8, 0.17, 0.12], [0.92, 0.11, 0.13], [0.69, 0.22, 0.08], [1.0, 0.24, 0.1]].some(b => { const ex = (u - b[0]) * AR, ey = v - b[1]; return ex * ex + ey * ey < b[2] * b[2] * (0.85 + 0.15 * h); });
       const branchY = 0.30 + (u - 0.8) * (u - 0.8) * 2.2;
+      const bTop = u >= 0.58 ? 0.84 - (u - 0.58) * 0.28 : 0.84 + (0.58 - u) * 0.42, bFade = u >= 0.58 ? 1 : Math.max(0, (u - 0.2) / 0.38);
+      const bush = u > 0.2 && v > bTop && hash(x + 17, y + 5) < 0.15 + 0.85 * bFade * Math.min(1, 0.5 + (v - bTop) * 12);
       if (inLeaf) { c = h > 0.72 ? [236, 150, 192] : mix([60, 34, 98], [104, 62, 150], hash(x + Math.floor(t * 2), y) * 0.6); }
       else if (u > 0.86 && u < 0.895 && v > 0.18 && v < 0.9) { c = [34, 22, 56]; ch = '#'; }
       else if (u > 0.66 && u < 0.88 && Math.abs(v - branchY) < 0.014) { c = [40, 26, 64]; ch = '='; }
       else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < 0.004 || Math.abs(u - (0.765 + sway)) < 0.004)) { c = [246, 216, 226]; ch = '|'; }
       else if (v >= 0.67 && v < 0.69 && u > 0.708 + sway && u < 0.772 + sway) { c = [255, 201, 168]; ch = '='; }
-      else if (u > 0.58 && v > 0.84 - (u - 0.58) * 0.28) { c = h > 0.93 ? [246, 170, 205] : [54, 34, 90]; ch = h > 0.93 ? '*' : (h > 0.5 ? ',' : '\''); }
+      else if (bush) { c = h > 0.93 ? [246, 170, 205] : [54, 34, 90]; ch = h > 0.93 ? '*' : (h > 0.5 ? ',' : '\''); }
       else if (v < HZ) {
         const hill = 0.555 + 0.022 * Math.sin(u * 7 + 1) + 0.012 * Math.sin(u * 19);
         if (d < 0.072) { c = [255, 228, 176]; }
