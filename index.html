@@ -48,7 +48,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 <div id="app">
 <div class="stage" style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
   <canvas ref="{{cvRef}}" width="1280" height="800" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block"></canvas>
-  <canvas class="glow" ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block; pointer-events: none; filter: blur(5px); mix-blend-mode: screen; opacity: 0.6"></canvas>
+  <canvas class="glow" ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
 
   <main class="pnl {{panelCls}}" style="position: absolute; left: 40px; top: 22px; bottom: 22px; width: 600px; box-sizing: border-box; padding: 20px 26px 16px; background: rgba(18,12,34,0.88); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; flex-direction: column; gap: 12px">
     <header>
@@ -133,11 +133,12 @@ class Component extends DCLogic {
   begin() {
     if (!this.cv) return;
     this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!this.fontHook && document.fonts) { this.fontHook = true; document.fonts.ready.then(() => { this.atlasMap = null; this.prev = null; }); }
     if (!this.onMq) { this.onMq = () => this.begin(); this.mq.addEventListener('change', this.onMq); }
     this.stop();
     if (this.reduced()) { this.now = 4; this.draw(4); return; }
     let last = 0;
-    const loop = (ms) => { this.raf = requestAnimationFrame(loop); if (ms - last < 90) return; last = ms; this.now = ms / 1000; this.draw(this.now); };
+    const loop = (ms) => { this.raf = requestAnimationFrame(loop); if (ms - last < 110) return; last = ms; this.now = ms / 1000; this.draw(this.now); };
     this.raf = requestAnimationFrame(loop);
   }
   draw(t) {
@@ -147,8 +148,15 @@ class Component extends DCLogic {
     const g = cv.getContext('2d'), W = Math.ceil(cw / C), H = Math.ceil(chh / C), AR = 1.6;
     const cx = (u) => Math.round((ox + u * sw) / C), cy = (v) => Math.round((oy + v * sh) / C);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); this.stat = new Array(W * H); g.fillStyle = '#120C22'; g.fillRect(0, 0, cw, chh); }
-    const prev = this.prev, stat = this.stat;
+    if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); this.stat = new Array(W * H); this.atlasMap = null; g.fillStyle = '#120C22'; g.fillRect(0, 0, cw, chh); }
+    const prev = this.prev, stat = this.stat, Cp = C * dpr;
+    if (!this.atlasMap || this.atlasMap.size > 4000) {
+      this.atlas = this.atlas || document.createElement('canvas'); const S = Math.ceil(Cp); this.atlas.width = S * 64; this.atlas.height = S * 64;
+      this.atlasMap = new Map(); this.atlasS = S;
+      const a = this.atlas.getContext('2d'); a.textBaseline = 'top'; a.font = '700 ' + (C * 1.1 * dpr).toFixed(1) + 'px "JetBrains Mono", monospace';
+    }
+    const atlas = this.atlas, amap = this.atlasMap, AS = this.atlasS, actx = atlas.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
     const petals = {};
     for (let i = 0; i < 16; i++) {
@@ -253,9 +261,12 @@ class Component extends DCLogic {
         const key = ch + col;
         if (!over && !inLeaf && v < HZ - 0.01 && !(v > 0.29 && v < 0.71 && u > 0.64 && u < 0.84) && !(v < 0.43 && h > 0.97)) stat[i] = key;
         else if (!over && bush) stat[i] = key;
-        if (prev[i] !== key) { prev[i] = key; g.fillStyle = '#120C22'; g.fillRect(x * C, y * C, C, C); g.fillStyle = col; g.fillText(ch, x * C, y * C); } }
+        if (prev[i] !== key) { prev[i] = key;
+          let slot = amap.get(key);
+          if (slot === undefined) { slot = amap.size; amap.set(key, slot); const sx = (slot % 64) * AS, sy = Math.floor(slot / 64) * AS; actx.fillStyle = '#120C22'; actx.fillRect(sx, sy, AS, AS); actx.fillStyle = col; actx.fillText(ch, sx, sy); }
+          g.drawImage(atlas, (slot % 64) * AS, Math.floor(slot / 64) * AS, AS, AS, x * Cp, y * Cp, AS, AS); } }
     }
-    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } this.glN = (this.glN || 0) + 1; if (this.glN % 2) this.gl.getContext('2d').drawImage(cv, 0, 0, gw, gh); }
+    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } this.glN = (this.glN || 0) + 1; if (this.glN % 3 === 1) { const gx = this.gl.getContext('2d'); gx.filter = 'blur(1.3px)'; gx.clearRect(0, 0, gw, gh); gx.drawImage(cv, 0, 0, gw, gh); } }
   }
   renderVals() {
     if (!this._ref) this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); };
