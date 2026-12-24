@@ -29,7 +29,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.blink{animation:none}.note{transition:none}}
 </style>
 <style>html{background:#120C22}body{margin:0}
-.stage{width:100% !important;height:100vh !important}
+.stage{width:100% !important;height:100vh !important;height:100dvh !important}
 .stage>main{bottom:auto !important;height:auto}
 .stage>canvas{width:100% !important;height:100% !important}
 @media (max-width:860px){
@@ -327,7 +327,7 @@ class Component extends DCLogic {
 }
 
 mountDC(document.getElementById('app'), Component);
-(function(){const st=document.querySelector('.stage'),m=st.querySelector('main');const f=()=>{if(innerWidth<=860){st.style.setProperty('--k',1);return;}const k=Math.min(1,(innerHeight-44)/m.offsetHeight,(innerWidth-80)/600);st.style.setProperty('--k',k);};addEventListener('resize',f);f();document.fonts&&document.fonts.ready.then(f);if(location.hash==='#hello'){const b=document.querySelector('a[href="#hello"]');if(b)b.click();}})();
+(function(){const st=document.querySelector('.stage'),m=st.querySelector('main');const f=()=>{if(innerWidth<=860){st.style.setProperty('--k',1);return;}const vh=window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight;const k=Math.min(1,(vh-64)/m.offsetHeight,(innerWidth-80)/600);st.style.setProperty('--k',k);};addEventListener('resize',f);if(window.visualViewport)visualViewport.addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,300));f();setTimeout(f,600);document.fonts&&document.fonts.ready.then(f);if(location.hash==='#hello'){const b=document.querySelector('a[href="#hello"]');if(b)b.click();}})();
 </script>
 </body>
 </html>
