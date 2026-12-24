@@ -203,28 +203,29 @@ class Component extends DCLogic {
     const CW = 12, RH = 15, W = 126, H = 26, OW = W * 4, OH = H * 4, SCX = OW / 1520, SCY = OH / 390;
     const off = document.createElement('canvas'); off.width = OW; off.height = OH;
     const o = off.getContext('2d', { willReadFrequently: true });
-    const CX = 850, CY = 140, PR = 56, TEETH = 18, A = 120, RL = 520, TH = 13;
-    const steel = (x0, x1, h) => { const gr = h ? o.createLinearGradient(x0, 0, x1, 0) : o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, '#EDE6FA'); gr.addColorStop(1, '#8F82AE'); return gr; };
+    const CX = 520, CY = 150, PR = 56, TEETH = 18, A = 100, RL = 460, TH = 13;
+    const steel = (x0, x1, h, c0, c1) => { const gr = h ? o.createLinearGradient(x0, 0, x1, 0) : o.createLinearGradient(0, x0, 0, x1); gr.addColorStop(0, c0 || '#EDE6FA'); gr.addColorStop(1, c1 || '#8F82AE'); return gr; };
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, sv = Math.sin(t * 1.1), d = A + A * Math.max(-1, Math.min(1, sv * 1.25)), ang = -d / PR;
+      const t = ts / 1000, sv = Math.sin(t * 1.1), d = -A + A * Math.max(-1, Math.min(1, sv * 1.25)), ang = d / PR;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH); o.setTransform(SCX, 0, 0, SCY, 0, 0);
-      // mounting plate, fixed arm and pinion axle
-      o.fillStyle = '#8A7AB8'; o.fillRect(110, 18, 900, 36);
-      o.fillStyle = steel(150, 196, true); o.fillRect(150, 54, 46, 330);
-      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(192, 294, 18, 84, 8); o.fill();
-      o.fillStyle = '#8A7AB8'; o.fillRect(CX - 10, 54, 20, CY - 54);
+      // fixed casing: top plate with the fixed arm on the right
+      const top = CY - PR - TH - 44;
+      o.fillStyle = steel(top, top + 40, false, '#D9CFEE', '#7E70A0'); o.fillRect(260, top, 840, 40);
+      o.fillStyle = steel(1054, 1100, true, '#D9CFEE', '#7E70A0'); o.fillRect(1054, top, 46, 384 - top);
+      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(1040, 294, 18, 84, 8); o.fill();
+      o.fillStyle = '#7E70A0'; o.fillRect(CX - 9, top + 40, 18, CY - top - 40);
       // sponge
-      o.fillStyle = '#FFD36E'; o.fillRect(212, 300, 240, 72);
-      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(232 + i * 32, 318 + (i % 2) * 18, 10, 8);
-      // sliding rack: toothed bar with the jaw at its left end
-      const rx = 468 + d, ry = CY + PR + TH;
-      o.fillStyle = steel(ry, ry + 40); o.fillRect(rx, ry, RL, 40);
-      o.beginPath(); for (let tx = rx + 60; tx < rx + RL; tx += 2 * Math.PI * PR / TEETH) { o.moveTo(tx, ry); o.lineTo(tx + 9, ry - TH); o.lineTo(tx + 15, ry - TH); o.lineTo(tx + 24, ry); } o.closePath(); o.fill();
-      o.fillStyle = steel(rx, rx + 46, true); o.fillRect(rx, ry, 46, 384 - ry);
-      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(rx - 14, 294, 18, 84, 8); o.fill();
+      o.fillStyle = '#FFD36E'; o.fillRect(780, 300, 258, 72);
+      o.fillStyle = 'rgba(180,140,40,0.9)'; for (let i = 0; i < 7; i++) o.fillRect(800 + i * 34, 318 + (i % 2) * 18, 10, 8);
+      // sliding rack: toothed bar under the pinion, jaw at its right end
+      const lx = 306 + d, ry = CY + PR + TH;
+      o.fillStyle = steel(ry, ry + 40); o.fillRect(lx, ry, RL, 40);
+      o.beginPath(); for (let tx = lx + 10; tx < lx + RL - 70; tx += 2 * Math.PI * PR / TEETH) { o.moveTo(tx, ry); o.lineTo(tx + 9, ry - TH); o.lineTo(tx + 15, ry - TH); o.lineTo(tx + 24, ry); } o.closePath(); o.fill();
+      o.fillStyle = steel(lx + RL - 46, lx + RL, true); o.fillRect(lx + RL - 46, ry, 46, 384 - ry);
+      o.fillStyle = '#F6AACD'; o.beginPath(); o.roundRect(lx + RL - 4, 294, 18, 84, 8); o.fill();
       // pinion
       o.save(); o.translate(CX, CY); o.rotate(ang);
       const gr = o.createRadialGradient(-20, -20, 10, 0, 0, PR + TH); gr.addColorStop(0, '#FFE3EE'); gr.addColorStop(1, '#C77BA0'); o.fillStyle = gr;
