@@ -42,7 +42,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     </nav>
 
     <article style="flex: 999 1 640px; min-width: 0; max-width: 760px">
-      <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← all builds</a>
+      <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
       <h1 style="margin: 22px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">BoardBot</h1>
       <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">An automatic whiteboard eraser and writer.</p>
       <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Arduino Uno · FreeCAD · Dec 2025 to Jan 2026</p>
@@ -304,8 +304,10 @@ class Component extends DCLogic {
     let ink = mk(), t0 = 0;
     const rows = [T + 1, T + 4, T + 7, T + 10], sp = 26, span = R - L - 7;
     const legs = rows.length * span + (rows.length - 1) * 3;
+    let lastF = 0;
     const loop = (ms) => {
       if (!this.bn) return;
+      if (ms - lastF < 80) { this.bRaf = requestAnimationFrame(loop); return; } lastF = ms;
       if (!t0) t0 = ms; let t = (ms - t0) / 1000;
       const dur = legs / sp;
       if (t > dur + 2.2) { ink = mk(); t0 = ms; t = 0; }
@@ -335,7 +337,7 @@ class Component extends DCLogic {
         put(rx + i, ry + j, ch, c);
       }
       cells.forEach(([x, y, ch, c]) => { g.fillStyle = c; g.fillText(ch, x * CW + 2, y * CH); });
-      g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(el, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(el, 0, 0); g.restore();
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const bl = this._bl || (this._bl = document.createElement('canvas')); const bw = Math.ceil(el.width / 4), bh = Math.ceil(el.height / 4); if (bl.width !== bw || bl.height !== bh) { bl.width = bw; bl.height = bh; } const bc = bl.getContext('2d'); bc.clearRect(0, 0, bw, bh); bc.filter = 'blur(1.2px)'; bc.drawImage(el, 0, 0, bw, bh); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(bl, 0, 0, el.width, el.height); g.restore();
       this.bRaf = requestAnimationFrame(loop);
     };
     this.bRaf = requestAnimationFrame(loop);

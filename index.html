@@ -32,7 +32,8 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 .stage>canvas{width:100% !important;height:100% !important}
 @media (max-width:860px){
  .stage{height:auto !important;overflow:visible !important}
- .stage>canvas{position:relative !important;height:auto !important;aspect-ratio:16/10}
+ .stage>canvas:not(.glow){position:relative !important;height:auto !important;aspect-ratio:16/10}
+ .stage>canvas.glow{display:none !important}
  .stage>.pnl{position:relative !important;left:auto !important;top:auto !important;bottom:auto !important;width:auto !important;height:auto !important;margin:-60px 12px 24px}
  .stage>.pnl.hid{display:none !important}
  .stage>.note.seal{transform:scale(.05) translateY(-600px)}
@@ -46,6 +47,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 <div id="app">
 <div class="stage" style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
   <canvas ref="{{cvRef}}" width="1280" height="800" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block"></canvas>
+  <canvas class="glow" ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block; pointer-events: none; filter: blur(5px); mix-blend-mode: screen; opacity: 0.6"></canvas>
 
   <main class="pnl {{panelCls}}" style="position: absolute; left: 40px; top: 22px; bottom: 22px; width: 600px; box-sizing: border-box; padding: 20px 26px 16px; background: rgba(18,12,34,0.88); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; flex-direction: column; gap: 12px">
     <header>
@@ -98,7 +100,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
         <h2 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-size: 34px; line-height: 1">A note for Shona</h2>
         <button type="button" onClick="{{cancel}}" aria-label="Close the note" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 18px; cursor: pointer">✕</button>
       </div>
-      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B4FA8">Write it, roll it up, and I’ll toss it into the lake for you. It opens in your email app, ready to send to my inbox.</p>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B4FA8">Write it, roll it up, and I’ll toss it into the lake for you. It washes up in my inbox.</p>
       <label for="sh-name" style="font-family: 'Silkscreen', monospace; font-size: 11px">Your name</label>
       <input id="sh-name" class="field" name="name" autocomplete="name" placeholder="Your name…" value="{{name}}" onChange="{{typeName}}" style="min-height: 44px; margin-top: -6px">
       <label for="sh-email" style="font-family: 'Silkscreen', monospace; font-size: 11px">Your email, so I can write back</label>
@@ -113,7 +115,7 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
     <div class="pnl" style="position: absolute; left: 40px; top: 22px; z-index: 2; width: 520px; box-sizing: border-box; padding: 30px 32px; background: rgba(22,15,43,0.9); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
       <div style="font-family: 'Silkscreen', monospace; font-size: 13px; color: #7CF2B0">● Bottle sent</div>
       <h2 style="margin: 12px 0 0; font-family: 'Pixelify Sans', sans-serif; font-size: 44px; line-height: 1; color: #FFFFFF">It’s on its way!</h2>
-      <p style="margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: #F3E6FF">Thanks, {{who}}. Your email app should have opened with your note: press send there and it’s on its way. I’ll write back to <span style="color: #FFC9A8">{{replyTo}}</span>.</p>
+      <p style="margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: #F3E6FF">Thanks, {{who}}. Your bottle is drifting toward my inbox, and I’ll write back to <span style="color: #FFC9A8">{{replyTo}}</span>.</p>
       <div style="display: flex; gap: 12px; margin-top: 24px">
         <button type="button" onClick="{{again}}" style="min-height: 48px; padding: 0 18px; background: #F6D8E2; border: 0; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer; box-shadow: 4px 4px 0 #5A3CC8">Send another</button>
         <button type="button" onClick="{{home}}" style="min-height: 48px; padding: 0 18px; border: 3px solid #F6D8E2; background: transparent; color: #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer">Back to the lake</button>
@@ -135,16 +137,23 @@ class Component extends DCLogic {
     this.stop();
     if (this.reduced()) { this.now = 4; this.draw(4); return; }
     let last = 0;
-    const loop = (ms) => { this.raf = requestAnimationFrame(loop); if (ms - last < 70) return; last = ms; this.now = ms / 1000; this.draw(this.now); };
+    const loop = (ms) => { this.raf = requestAnimationFrame(loop); if (ms - last < 90) return; last = ms; this.now = ms / 1000; this.draw(this.now); };
     this.raf = requestAnimationFrame(loop);
   }
   draw(t) {
     const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || 1280, chh = cv.clientHeight || 800, C = cw < 700 ? 6 : 8;
-    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(chh * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
+    const pw = Math.round(cw * dpr), phh = Math.round(chh * dpr);
+    if (cv.width !== pw || cv.height !== phh) { cv.width = pw; cv.height = phh; this.prev = null; }
     const g = cv.getContext('2d'), W = Math.ceil(cw / C), H = Math.ceil(chh / C), AR = cw / chh;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#120C22'; g.fillRect(0, 0, cw, chh);
-    g.font = '700 ' + (C * 1.2) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
+    if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); g.fillStyle = '#120C22'; g.fillRect(0, 0, cw, chh); }
+    const prev = this.prev;
+    g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
+    const petals = {};
+    for (let i = 0; i < 16; i++) {
+      const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
+      petals[Math.floor(px * W) + ',' + Math.floor(py * H)] = i % 2 ? '•' : '*';
+    }
     const ramp = '.:-=+*#%@';
     const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -231,24 +240,22 @@ class Component extends DCLogic {
       if (!ch) ch = ramp[Math.min(ramp.length - 1, Math.floor(Math.pow(L, 0.85) * ramp.length))];
       { const gy = (c[0] + c[1] + c[2]) / 3, S = gy > 170 ? 1.25 : 1.55, B = gy > 170 ? 1.0 : 1.32, warm = c[0] > c[2] ? 1.12 : 1;
         const r = Math.max(0, Math.min(255, (gy + (c[0] - gy) * S) * B * warm + 6)), gg = Math.max(0, Math.min(255, (gy + (c[1] - gy) * S) * B + 2)), b = Math.max(0, Math.min(255, (gy + (c[2] - gy) * S) * B + 10));
-        g.fillStyle = 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; }
-      g.fillText(ch, x * C, y * C);
-    }
-    g.fillStyle = '#F6AACD';
-    for (let i = 0; i < 16; i++) {
-      const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
-      g.fillText(i % 2 ? '•' : '*', Math.floor(px * W) * C, Math.floor(py * H) * C);
+        let col = 'rgb(' + (r & 248) + ',' + (gg & 248) + ',' + (b & 248) + ')';
+        const pk = petals[x + ',' + y]; if (pk) { ch = pk; col = '#F6AACD'; }
+        const key = ch + col, i = y * W + x;
+        if (prev[i] !== key) { prev[i] = key; g.fillStyle = '#120C22'; g.fillRect(x * C, y * C, C, C); g.fillStyle = col; g.fillText(ch, x * C, y * C); } }
     }
     if (age > 7.8 && this.state.phase === 'toss' && !this.doneSent) { this.doneSent = true; this.setState({ phase: 'done' }); }
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const bl = this.bl || (this.bl = document.createElement('canvas')); const bw = Math.ceil(cv.width / 4), bh = Math.ceil(cv.height / 4); if (bl.width !== bw || bl.height !== bh) { bl.width = bw; bl.height = bh; } const bc = bl.getContext('2d'); bc.clearRect(0, 0, bw, bh); bc.filter = 'blur(1.2px)'; bc.drawImage(cv, 0, 0, bw, bh); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(bl, 0, 0, cv.width, cv.height); g.restore(); 
+    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } this.gl.getContext('2d').drawImage(cv, 0, 0, gw, gh); }
   }
   renderVals() {
     if (!this._ref) this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); };
+    if (!this._gl) this._gl = (el) => { this.gl = el; };
     const ph = this.state.phase;
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.state.email.trim());
     const statusMap = { idle: 'running · the lake is calm', write: 'writing a note…', seal: 'rolling up the note…', toss: 'bottle.drift() · sinking into the sunset', done: 'delivered · the lake is calm again' };
     return {
-      cvRef: this._ref,
+      cvRef: this._ref, glRef: this._gl,
       panelCls: (ph === 'write' || ph === 'seal' || ph === 'done') ? 'hid' : '', showNote: ph === 'write' || ph === 'seal', showDone: ph === 'done',
       sealCls: ph === 'seal' ? 'seal' : '',
       name: this.state.name, email: this.state.email, msg: this.state.msg, err: this.state.err, bad: this.state.err ? 'true' : 'false',
@@ -262,9 +269,11 @@ class Component extends DCLogic {
         if (!ok) { this.setState({ err: 'Add your email so Shona can write back, like you@example.com.' }); const el = document.getElementById('sh-email'); if (el) el.focus(); return; }
         if (!this.state.msg.trim()) { this.setState({ err: 'Write a little message first.' }); return; }
         this.doneSent = false;
-        const subj = 'A message in a bottle from ' + (this.state.name.trim() || 'a visitor');
-        const bod = this.state.msg.trim() + '\n\n— ' + (this.state.name.trim() || 'a visitor') + ' (' + this.state.email.trim() + ')';
-        window.location.href = 'mailto:shuchig2910@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bod);
+        const nm = this.state.name.trim() || 'A visitor';
+        fetch('https://formsubmit.co/ajax/shuchig2910@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ _subject: 'A message in a bottle from ' + nm, _template: 'table', _captcha: 'false', name: nm, email: this.state.email.trim(), message: this.state.msg.trim() }) })
+          .then((r) => r.json()).then((d) => { if (!d || (d.success !== true && d.success !== 'true')) throw new Error((d && d.message) || 'failed'); })
+          .catch(() => { clearTimeout(this.tm); this.setState({ phase: 'write', err: 'The bottle didn’t make it. Try again, or email me at shuchig2910@gmail.com.' }); });
         if (this.reduced()) { this.t0 = 0; this.setState({ phase: 'done' }); this.draw(9); return; }
         this.setState({ phase: 'seal' });
         clearTimeout(this.tm);
