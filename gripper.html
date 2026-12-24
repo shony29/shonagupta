@@ -201,7 +201,7 @@ class Component extends DCLogic {
 }
 
 mountDC(document.getElementById('app'), Component);
-
+document.addEventListener('click',function(e){const a=e.target.closest('a[href="#top"]');if(!a)return;e.preventDefault();const y0=scrollY,t0=performance.now(),D=Math.min(450,180+y0/20);const step=(n)=>{const k=Math.min(1,(n-t0)/D),e2=1-Math.pow(1-k,3);scrollTo(0,y0*(1-e2));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
 </script>
 </body>
 </html>
