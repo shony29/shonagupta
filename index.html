@@ -159,7 +159,7 @@ class Component extends DCLogic {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
     const petals = {}, starMap = {}, lineMap = {};
-    const STARS = { alkaid: [0.505, 0.18], mizar: [0.536, 0.161], alioth: [0.561, 0.168], megrez: [0.587, 0.183], phecda: [0.592, 0.224], merak: [0.627, 0.236], dubhe: [0.629, 0.18], polaris: [0.633, 0.1], vega: [0.3, 0.13], deneb: [0.42, 0.11], altair: [0.36, 0.28] };
+    const STARS = { alkaid: [0.505, 0.18], mizar: [0.536, 0.161], alioth: [0.561, 0.168], megrez: [0.587, 0.183], phecda: [0.592, 0.224], merak: [0.627, 0.236], dubhe: [0.629, 0.18], polaris: [0.633, 0.1], vega: [0.3, 0.13], deneb: [0.42, 0.11], altair: [0.36, 0.28], aldebaran: [0.14, 0.205], ain: [0.165, 0.22], prima: [0.19, 0.238], delta: [0.172, 0.19], epsT: [0.155, 0.162], elnath: [0.09, 0.085], zetaT: [0.068, 0.2], pl1: [0.232, 0.098], pl2: [0.239, 0.106], pl3: [0.228, 0.11], pl4: [0.243, 0.094], pl5: [0.236, 0.115] };
     Object.keys(STARS).forEach((n, k) => { starMap[cx(STARS[n][0]) + ',' + cy(STARS[n][1])] = { k: k * 1.7, big: n === 'polaris' || n === 'vega' }; });
     for (let i = 0; i < 16; i++) {
       const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
@@ -234,7 +234,7 @@ class Component extends DCLogic {
         else {
           c = sky(v); const glow = Math.max(0, 1 - d / 0.32); c = mix(c, [255, 214, 170], glow * glow * 0.6);
           const st = starMap[okey];
-          if (st || (v < 0.42 && h > (u < 0.47 ? 0.989 : 0.996) && !(u > 0.48 && u < 0.67 && v > 0.06 && v < 0.3) && !(u > 0.26 && u < 0.46 && v > 0.07 && v < 0.32))) { const b = st ? 0.8 + 0.2 * Math.sin(t * 1.5 + st.k) : 0.45 + 0.4 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = st || b > 0.75 ? '*' : '+'; }
+          if (st || (v < 0.42 && h > (u < 0.47 ? 0.989 : 0.996) && !(u > 0.48 && u < 0.67 && v > 0.06 && v < 0.3) && !(u > 0.26 && u < 0.46 && v > 0.07 && v < 0.32) && !(u > 0.05 && u < 0.26 && v > 0.06 && v < 0.27))) { const b = st ? 0.8 + 0.2 * Math.sin(t * 1.5 + st.k) : 0.45 + 0.4 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = st || b > 0.75 ? '*' : '+'; }
         }
       } else {
         const k = (v - HZ) / (1 - HZ), mv = HZ - (v - HZ) * 0.9;
