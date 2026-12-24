@@ -23,7 +23,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Chess Bot</h1>
     <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
 
-    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A glowing chessboard where a robot gantry lifts a knight and moves it to a new square." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
+    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A glowing 3D chessboard, slowly turning, where a queen glides across the board." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
     <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next move: building it. Your turn to wait.</div>
 
     <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
@@ -34,55 +34,51 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 class Component extends DCLogic {
   begin() {
     const g = this.cv.getContext('2d');
-    const C = 22, RH = 26, W = 76, H = 22;
-    const BX = 22, BY = 5, SQ = 4, SR = 2;
-    const sqX = (f) => BX + f * SQ + 1, sqY = (r) => BY + (7 - r) * SR + 1;
-    const pieces = { '0,0': ['R', 1], '2,0': ['B', 1], '3,0': ['Q', 1], '4,0': ['K', 1], '5,0': ['B', 1], '7,0': ['R', 1], '6,0': ['N', 1],
-      '0,7': ['R', 0], '1,7': ['N', 0], '2,7': ['B', 0], '3,7': ['Q', 0], '4,7': ['K', 0], '5,7': ['B', 0], '6,7': ['N', 0], '7,7': ['R', 0] };
-    for (let f = 0; f < 8; f++) { pieces[f + ',1'] = ['P', 1]; pieces[f + ',6'] = ['P', 0]; }
-    const moves = [[1, 0, 2, 2], [2, 2, 1, 0]];
+    const CW = 14, RH = 17, W = 119, H = 34, AR = 1672 / 572, S = 0.4;
+    const QUEEN = ['  o  ', ' \\|/ ', ' )_( ', ' |_| ', ' |_| ', '/___\\', '(___)'];
+    const PAWN = [' o ', '( )', ')_(', '/_\\'];
+    const pawns = [[-2.5, 1.5], [1.5, 2.5], [-0.5, -2.5], [2.5, -1.5]];
+    const route = [[-0.5, 3.5], [2.5, 0.5], [-1.5, -1.5]];
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, cyc = 7, k = t % cyc, mv = moves[Math.floor(t / cyc) % 2];
-      const [f0, r0, f1, r1] = mv;
-      const x0 = sqX(f0), y0 = sqY(r0), x1 = sqX(f1), y1 = sqY(r1), home = BX + 34, top = BY - 3;
-      const ease = (a) => a < 0 ? 0 : a > 1 ? 1 : a * a * (3 - 2 * a);
-      let gx = home, gy = top, carry = false, at = null;
-      if (k < 1.2) { gx = home + (x0 - home) * ease(k / 1.2); }
-      else if (k < 1.7) { gx = x0; gy = top + (y0 - top) * ease((k - 1.2) / 0.5); }
-      else if (k < 2.2) { gx = x0; gy = y0 + (top - y0) * ease((k - 1.7) / 0.5); carry = true; }
-      else if (k < 3.6) { gx = x0 + (x1 - x0) * ease((k - 2.2) / 1.4); gy = top; carry = true; }
-      else if (k < 4.1) { gx = x1; gy = top + (y1 - top) * ease((k - 3.6) / 0.5); carry = true; }
-      else if (k < 4.6) { gx = x1; gy = y1 + (top - y1) * ease((k - 4.1) / 0.5); }
-      else if (k < 5.8) { gx = x1 + (home - x1) * ease((k - 4.6) / 1.2); }
-      const moving = carry ? null : (k >= 4.1 ? [f1, r1] : [f0, r0]);
-      gx = Math.round(gx); gy = Math.round(gy);
-      const cells = new Map(); const put = (x, y, ch, col) => { if (x < 0 || x >= W || y < 0 || y >= H) return; cells.set(x + ',' + y, [x, y, ch, col]); };
-      for (let i = 0; i < 24; i++) { const sx = Math.floor((i * 41.3) % W), sy = Math.floor((i * 5.7) % 22); if (sx >= BX - 5 && sx <= BX + 37) continue; put(sx, sy, Math.sin(t * 1.4 + i) > 0.3 ? '*' : '.', '#4A3F6E'); }
-      for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) for (let dx = 0; dx < SQ; dx++) for (let dy = 0; dy < SR; dy++) {
-        const light = (r + f) % 2 === 1; put(BX + f * SQ + dx, BY + (7 - r) * SR + dy, light ? '.' : ':', light ? '#5B4A86' : '#3A2F5C');
+      const t = ts / 1000, th = Math.sin(t * 0.25) * 0.55 + 0.35;
+      const cam = [10.5 * Math.sin(th), 5.4, 10.5 * Math.cos(th)];
+      const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+      const f = nrm([-cam[0], -cam[1] - 0.9, -cam[2]]);
+      const r = nrm([f[2], 0, -f[0]]).map((x) => -x);
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      const proj = (P) => { const v = [P[0] - cam[0], P[1] - cam[1], P[2] - cam[2]], z = v[0] * f[0] + v[1] * f[1] + v[2] * f[2]; const x = (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / z / (S * AR), y = (v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) / z / S; return [Math.round((x + 1) / 2 * W), Math.round((1 - y) / 2 * H), z]; };
+      const cells = new Map(); const put = (x, y, ch, col, z) => { if (x < 0 || x >= W || y < 0 || y >= H || ch === ' ') return; const k = x + ',' + y, o = cells.get(k); if (o && o[4] < z) return; cells.set(k, [x, y, ch, col, z]); };
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const px = (x + 0.5) / W * 2 - 1, py = 1 - (y + 0.5) / H * 2;
+        const d = [f[0] + r[0] * px * S * AR + u[0] * py * S, f[1] + r[1] * px * S * AR + u[1] * py * S, f[2] + r[2] * px * S * AR + u[2] * py * S];
+        if (d[1] >= -0.01) { if (Math.sin(x * 12.9 + y * 78.2) * 43758 % 1 > 0.985) put(x, y, Math.sin(t * 1.4 + x) > 0.3 ? '*' : '.', '#4A3F6E', 99); continue; }
+        const tt = -cam[1] / d[1], bx = cam[0] + tt * d[0], bz = cam[2] + tt * d[2];
+        if (Math.abs(bx) > 4.35 || Math.abs(bz) > 4.35) continue;
+        const fade = Math.max(0.4, 1.25 - tt / 18);
+        if (Math.abs(bx) > 4 || Math.abs(bz) > 4) { const c = Math.round(150 * fade); put(x, y, '#', 'rgb(' + c + ',' + Math.round(c * 0.8) + ',' + Math.round(c * 1.4) + ')', tt); continue; }
+        const light = (Math.floor(bx + 4) + Math.floor(bz + 4)) % 2 === 0;
+        const c = light ? [201, 166, 240] : [92, 62, 150];
+        put(x, y, light ? (fade > 0.8 ? '%' : '+') : (fade > 0.8 ? ':' : '.'), 'rgb(' + Math.round(c[0] * fade) + ',' + Math.round(c[1] * fade) + ',' + Math.round(c[2] * fade) + ')', tt);
       }
-      for (let x = BX - 1; x <= BX + 32; x++) { put(x, BY - 1, '-', '#7F6EA8'); put(x, BY + 16, '-', '#7F6EA8'); }
-      for (let y = BY; y < BY + 16; y++) { put(BX - 1, y, '|', '#7F6EA8'); put(BX + 32, y, '|', '#7F6EA8'); }
-      const src = f0 + ',' + r0, dst = f1 + ',' + r1;
-      for (const key in pieces) {
-        let [f, r] = key.split(',').map(Number); const [p, w] = pieces[key];
-        put(sqX(f) + 1, sqY(r), p, w ? '#FFC9A8' : '#C9A6F0');
-      }
-      const knight = ['N', 1];
-      if (k < 1.7) put(x0 + 1, y0, 'N', '#FFC9A8'); else if (k >= 4.1) put(x1 + 1, y1, 'N', '#FFC9A8');
-      for (let x = BX - 4; x <= BX + 36; x++) put(x, top - 2, '=', '#B9A9D9');
-      put(gx, top - 1, '[', '#F6AACD'); put(gx + 1, top - 1, '#', '#F6AACD'); put(gx + 2, top - 1, '#', '#F6AACD'); put(gx + 3, top - 1, ']', '#F6AACD');
-      for (let y = top; y < gy; y++) put(gx + 1, y, '|', '#E2D8F5');
-      put(gx, gy, '\\', '#FFFFFF'); put(gx + 2, gy, '/', '#FFFFFF');
-      if (carry && knight) put(gx + 1, gy + 1, knight[0], knight[1] ? '#FFC9A8' : '#C9A6F0');
+      const sprite = (art, P, col, lift) => {
+        const base = proj([P[0], 0, P[1]]), top = proj([P[0], lift, P[1]]);
+        const h = art.length, w = art[0].length;
+        art.forEach((row, i) => { for (let k = 0; k < w; k++) put(top[0] - Math.floor(w / 2) + k, top[1] - h + 1 + i, row[k], col, top[2] - 0.3); });
+        if (lift > 0.05) { put(base[0] - 1, base[1], '-', '#3A2F5C', base[2] - 0.2); put(base[0], base[1], '=', '#3A2F5C', base[2] - 0.2); put(base[0] + 1, base[1], '-', '#3A2F5C', base[2] - 0.2); }
+      };
+      pawns.forEach((p, i) => sprite(PAWN, p, i % 2 ? '#C9A6F0' : '#FFC9A8', 0));
+      const seg = Math.floor(t / 3.2) % route.length, k = (t % 3.2) / 3.2, a = route[seg], b = route[(seg + 1) % route.length];
+      const e = k < 0.15 ? 0 : k > 0.75 ? 1 : (() => { const q = (k - 0.15) / 0.6; return q * q * (3 - 2 * q); })();
+      const qx = a[0] + (b[0] - a[0]) * e, qz = a[1] + (b[1] - a[1]) * e, lift = Math.sin(e * Math.PI) * 1.4;
+      sprite(QUEEN, [qx, qz], '#FFE7A8', lift);
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
       g.clearRect(0, 0, 1672, 572);
-      g.font = '700 25px JetBrains Mono, monospace'; g.textBaseline = 'top';
-      cells.forEach(([x, y, ch, col]) => { g.fillStyle = col; g.fillText(ch, x * C + 3, y * RH); });
-      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); const bw = 418, bh = 143; bl.width = bw; bl.height = bh; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, bw, bh); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(bl, 0, 0, 1672, 572); g.restore();
+      g.font = '700 16px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      cells.forEach(([x, y, ch, col]) => { g.fillStyle = col; g.fillText(ch, x * CW + 2, y * RH); });
+      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); bl.width = 418; bl.height = 143; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, 418, 143); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(bl, 0, 0, 1672, 572); g.restore();
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
