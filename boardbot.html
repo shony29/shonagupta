@@ -367,10 +367,11 @@ class Component extends DCLogic {
       for (let y = 30; y <= yb + 0.1; y += 40) { pts.push([right ? xr : 30, y]); if (y + 40 <= yb + 0.1) pts.push([right ? xr : 30, y + 40]); right = !right; }
       this.run(placeTL(0).concat(this.path.call({ bot: { x: 30, y: 30, a: 0 }, heading: this.heading }, pts, 'er')), () => { go({ mode: 'cleaned' }); this.tm = setTimeout(toIdle, 1600); });
     };
-    const graph = () => { go({ mode: 'drawing' }); this.run(this.path([[70, 40, false], [70, 250], [470, 250]], 'pen'), () => go({ mode: 'idle' })); };
+    const area = () => { const W = Math.max(60, Math.min(460, this.cal.X / 14000 * 460)), Hh = Math.max(60, Math.min(240, this.cal.Y / 9000 * 240)); return { x0: 30, x1: 30 + W, y0: 30, y1: 30 + Hh, w: W, h: Hh }; };
+    const graph = () => { go({ mode: 'drawing' }); const A = area(), gx = A.x0 + A.w * 0.08, gt = A.y0 + A.h * 0.06, gb = A.y1 - A.h * 0.06, gr = A.x1 - A.w * 0.06; this.run(this.path([[gx, gt, false], [gx, gb], [gr, gb]], 'pen'), () => go({ mode: 'idle' })); };
     const table = () => {
       go({ mode: 'drawing' });
-      const R = S.rows, C = S.cols, x0 = 60, x1 = 460, y0 = 50, y1 = 250, pts = [[x0, y0, false]]; let right = true;
+      const A = area(), R = S.rows, C = S.cols, x0 = A.x0 + A.w * 0.06, x1 = A.x1 - A.w * 0.06, y0 = A.y0 + A.h * 0.08, y1 = A.y1 - A.h * 0.08, pts = [[x0, y0, false]]; let right = true;
       for (let i = 0; i <= R; i++) { const y = y0 + i * (y1 - y0) / R; pts.push([right ? x0 : x1, y, false], [right ? x1 : x0, y]); right = !right; }
       let down = false;
       for (let j = 0; j <= C; j++) { const x = (right ? x0 : x1) + (right ? 1 : -1) * j * (x1 - x0) / C; pts.push([x, down ? y0 : y1, false], [x, down ? y1 : y0]); down = !down; }
