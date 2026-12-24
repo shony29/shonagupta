@@ -293,8 +293,8 @@ class Component extends DCLogic {
         if (!this.state.msg.trim()) { this.setState({ err: 'Write a little message first.' }); return; }
         this.doneSent = false;
         const nm = this.state.name.trim() || 'A visitor';
-        fetch('https://formsubmit.co/ajax/shuchig2910@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ _subject: 'A message in a bottle from ' + nm, _template: 'table', _captcha: 'false', name: nm, email: this.state.email.trim(), message: this.state.msg.trim() }) })
+        fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: '7834409f-0ed9-41f3-8684-371b73ff8541', subject: 'A message in a bottle from ' + nm, from_name: 'Shona’s website', name: nm, email: this.state.email.trim(), message: this.state.msg.trim() }) })
           .then((r) => r.json()).then((d) => { if (!d || (d.success !== true && d.success !== 'true')) throw new Error((d && d.message) || 'failed'); })
           .catch(() => { clearTimeout(this.tm); clearTimeout(this.tm2); this.setState({ phase: 'write', err: 'The bottle didn’t make it. Try again, or email me at shuchig2910@gmail.com.' }); });
         if (this.reduced()) { this.setState({ phase: 'done' }); return; }
