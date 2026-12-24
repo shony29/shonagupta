@@ -201,7 +201,7 @@ class Component extends DCLogic {
     g.restore();
     if (this.handPos) {
       const h = this.handPos;
-      g.save(); g.translate(h.x, h.y); g.rotate(Math.atan2(-70 - h.y, 560 - h.x) + Math.PI / 2);
+      g.save(); g.translate(h.x, h.y); g.rotate(Math.atan2(-70 - h.y, -40 - h.x) + Math.PI / 2);
       g.fillStyle = '#F2A9C4'; g.fillRect(-15, -150, 30, 124); g.fillStyle = '#E58FB0'; g.fillRect(-15, -150, 5, 124);
       g.fillStyle = '#FFE3EE'; g.fillRect(-16, -32, 32, 7);
       g.fillStyle = '#C68A62'; g.strokeStyle = '#7A4A30'; g.lineWidth = 1.5;
@@ -232,7 +232,7 @@ class Component extends DCLogic {
       if (s.hand) {
         if (!s.from) s.from = { x: b.x, y: b.y, a: b.a };
         s.t = (s.t || 0) + budget / 2.2; budget = 0;
-        const k = Math.min(1, s.t), ease = (v) => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v), F = s.from, T = s.hand, O = { x: 560, y: -70 };
+        const k = Math.min(1, s.t), ease = (v) => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v), F = s.from, T = s.hand, O = { x: -40, y: -70 };
         let da = T.a - F.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
         if (k < 0.3) { const e = ease(k / 0.3); this.lift = 0; this.handPos = { x: O.x + (F.x - O.x) * e, y: O.y + (F.y - O.y) * e }; }
         else if (k < 0.75) { const e = ease((k - 0.3) / 0.45); b.x = F.x + (T.x - F.x) * e; b.y = F.y + (T.y - F.y) * e; b.a = F.a + da * e; this.lift = 1; this.handPos = { x: b.x, y: b.y }; }
@@ -363,9 +363,9 @@ class Component extends DCLogic {
     const erase = () => {
       go({ mode: 'erasing' });
       const W = Math.max(40, Math.min(460, this.cal.X / 14000 * 460)), Hh = Math.max(0, Math.min(240, this.cal.Y / 9000 * 240));
-      const xl = 490 - W, yb = 30 + Hh, pts = []; let left = true;
-      for (let y = 30; y <= yb + 0.1; y += 40) { pts.push([left ? xl : 490, y]); if (y + 40 <= yb + 0.1) pts.push([left ? xl : 490, y + 40]); left = !left; }
-      this.run(placeTR(Math.PI).concat(this.path.call({ bot: { x: 490, y: 30, a: Math.PI }, heading: this.heading }, pts, 'er')), () => { go({ mode: 'cleaned' }); this.tm = setTimeout(toIdle, 1600); });
+      const xr = 30 + W, yb = 30 + Hh, pts = []; let right = true;
+      for (let y = 30; y <= yb + 0.1; y += 40) { pts.push([right ? xr : 30, y]); if (y + 40 <= yb + 0.1) pts.push([right ? xr : 30, y + 40]); right = !right; }
+      this.run(placeTL(0).concat(this.path.call({ bot: { x: 30, y: 30, a: 0 }, heading: this.heading }, pts, 'er')), () => { go({ mode: 'cleaned' }); this.tm = setTimeout(toIdle, 1600); });
     };
     const graph = () => { go({ mode: 'drawing' }); this.run(this.path([[70, 40, false], [70, 250], [470, 250]], 'pen'), () => go({ mode: 'idle' })); };
     const table = () => {
@@ -377,12 +377,12 @@ class Component extends DCLogic {
       this.run(this.path(pts, 'pen'), () => go({ mode: 'idle' }));
     };
     const nudge = (dx, dy) => { const b = this.bot; this.run(this.path([[Math.max(30, Math.min(490, b.x + dx)), Math.max(30, Math.min(270, b.y + dy)), false]], 'pen'), null); };
-    const placeTR = (a) => { const b = this.bot; return (Math.hypot(b.x - 490, b.y - 30) < 1 && Math.abs(b.a - a) < 0.01) ? [] : [{ set: { pen: false, er: false } }, { hand: { x: 490, y: 30, a } }]; };
+    const placeTL = (a) => { const b = this.bot; return (Math.hypot(b.x - 30, b.y - 30) < 1 && Math.abs(b.a - a) < 0.01) ? [] : [{ set: { pen: false, er: false } }, { hand: { x: 30, y: 30, a } }]; };
     const calib = (mode, kind) => {
       go({ mode, ready: false });
       const done = () => { this.setState({ ready: true }); this.startDrive(kind); };
-      if (kind === 'X') this.run(placeTR(Math.PI), done);
-      else if (kind === 'Y') this.run(placeTR(Math.PI / 2), done);
+      if (kind === 'X') this.run(placeTL(0), done);
+      else if (kind === 'Y') this.run(placeTL(Math.PI / 2), done);
       else done();
     };
     const press = (k) => {
@@ -407,7 +407,7 @@ class Component extends DCLogic {
     };
     const notes = {
       idle: 'Main menu. Press 1 to erase the old notes, or 4 to draw.', erasing: 'Eraser down, driving the S-pattern: across, turn, step down, turn back.', cleaned: 'Board clean.',
-      calib: S.msg ? 'Saved. Now press # and then 1: BoardBot will only erase as far as you calibrated.' : 'Pick 1 for width, 2 for height or 3 for a 90° turn.', calibW: S.ready ? 'Driving left from the top-right corner. Press OK where you want the erase area to end: halfway, or at the far edge.' : 'Placing BoardBot in the top-right corner…', calibH: S.ready ? 'Driving down from the top-right corner. Press OK where you want the erase area to end.' : 'Placing BoardBot in the top-right corner…', calibT: 'BoardBot is turning. Press OK when it has turned exactly 90°.',
+      calib: S.msg ? 'Saved. Now press # and then 1: BoardBot will only erase as far as you calibrated.' : 'Pick 1 for width, 2 for height or 3 for a 90° turn.', calibW: S.ready ? 'Driving right from the top-left corner. Press OK where you want the erase area to end: halfway, or at the far edge.' : 'Placing BoardBot in the top-left corner…', calibH: S.ready ? 'Driving down from the top-left corner. Press OK where you want the erase area to end.' : 'Placing BoardBot in the top-left corner…', calibT: 'BoardBot is turning. Press OK when it has turned exactly 90°.',
       manual: 'Drive BoardBot with the arrow keys. Press # to go back.', drawSel: '1 draws graph axes, 2 draws a table.', rows: 'Use ▲ ▼ to set the rows, then OK.', cols: 'Use ▲ ▼ to set the columns, then OK.',
       drawing: 'Marker down. On the real board, small turning drift made tables wobbly, so graphs were the reliable mode.'
     };
