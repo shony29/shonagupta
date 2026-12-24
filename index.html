@@ -159,7 +159,7 @@ class Component extends DCLogic {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
     const petals = {}, starMap = {}, lineMap = {};
-    const STARS = { alkaid: [0.515, 0.15], mizar: [0.541, 0.134], alioth: [0.563, 0.14], megrez: [0.585, 0.153], phecda: [0.589, 0.188], merak: [0.619, 0.198], dubhe: [0.621, 0.15], polaris: [0.628, 0.045], vega: [0.53, 0.235], deneb: [0.582, 0.25], altair: [0.548, 0.315] };
+    const STARS = { alkaid: [0.512, 0.12], mizar: [0.548, 0.098], alioth: [0.578, 0.106], megrez: [0.608, 0.124], phecda: [0.614, 0.172], merak: [0.655, 0.186], dubhe: [0.658, 0.12], polaris: [0.705, 0.025], vega: [0.525, 0.3], deneb: [0.625, 0.27], altair: [0.575, 0.405] };
     Object.keys(STARS).forEach((n, k) => { starMap[cx(STARS[n][0]) + ',' + cy(STARS[n][1])] = { k: k * 1.7, big: n === 'polaris' || n === 'vega' }; });
     for (let i = 0; i < 16; i++) {
       const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
@@ -234,7 +234,7 @@ class Component extends DCLogic {
         else {
           c = sky(v); const glow = Math.max(0, 1 - d / 0.32); c = mix(c, [255, 214, 170], glow * glow * 0.6);
           const st = starMap[okey];
-          if (st || (v < 0.42 && h > 0.988)) { const b = 0.55 + 0.45 * Math.sin(t * 2 + (st ? st.k : h * 90)); c = mix(c, [255, 245, 255], b); ch = b > 0.8 ? '*' : '+'; }
+          if (st || (v < 0.42 && h > 0.988)) { const b = 0.55 + 0.45 * Math.sin(t * 2 + (st ? st.k : h * 90)); c = mix(c, [255, 245, 255], b); ch = st || b > 0.8 ? '*' : '+'; }
         }
       } else {
         const k = (v - HZ) / (1 - HZ), mv = HZ - (v - HZ) * 0.9;
