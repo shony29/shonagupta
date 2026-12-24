@@ -322,7 +322,7 @@ class Component extends DCLogic {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
       g.clearRect(0, 0, 1520, 400);
       g.font = '700 17px JetBrains Mono, monospace'; g.textBaseline = 'top';
-      const put = (x, y, ch, c) => { g.fillStyle = c; g.fillText(ch, x * CW + 2, y * CH); };
+      const cells = new Map(); const put = (x, y, ch, c) => { cells.set(x + ',' + y, [x, y, ch, c]); };
       for (let x = L - 1; x <= R + 1; x++) { put(x, T - 1, '=', '#B9A9D9'); put(x, B + 1, '=', '#B9A9D9'); }
       for (let y = T; y <= B; y++) { put(L - 1, y, '|', '#B9A9D9'); put(R + 1, y, '|', '#B9A9D9'); }
       for (let x = L; x <= R; x++) for (let y = T; y <= B; y++) put(x, y, '.', 'rgba(201,166,240,0.22)');
@@ -334,6 +334,7 @@ class Component extends DCLogic {
         if (j === 1 && (dir > 0 ? i === 5 : i === 0)) { ch = dir > 0 ? '>' : '<'; c = '#FFFFFF'; }
         put(rx + i, ry + j, ch, c);
       }
+      cells.forEach(([x, y, ch, c]) => { g.fillStyle = c; g.fillText(ch, x * CW + 2, y * CH); });
       g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(el, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(el, 0, 0); g.restore();
       this.bRaf = requestAnimationFrame(loop);
     };

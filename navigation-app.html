@@ -26,7 +26,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <canvas ref="{{cvRef}}" width="1672" height="520" role="img" aria-label="A little glowing train rolling along a track between stops, still on its way." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 520; display: block"></canvas>
     <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next stop: launch. Still on its way.</div>
 
-    <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/hello">Say hello</a> and I’ll let you know.</p>
+    <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
   </div>
 </div>
 </div>
@@ -41,7 +41,7 @@ class Component extends DCLogic {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
       g.clearRect(0, 0, 1672, 520);
       g.font = '700 13px JetBrains Mono, monospace'; g.textBaseline = 'top';
-      const put = (cx, cy, ch, col) => { if (cx < 0 || cx >= W || cy < 0 || cy >= H) return; g.fillStyle = col; g.fillText(ch, cx * C + 2, cy * 13); };
+      const cells = new Map(); const put = (cx, cy, ch, col) => { if (cx < 0 || cx >= W || cy < 0 || cy >= H) return; cells.set(cx + ',' + cy, [cx, cy, ch, col]); };
       // track
       for (let x = 0; x < W; x++) { put(x, 30, '=', '#7F6EA8'); if (x % 4 === 0) put(x, 31, '#', '#4A3F6E'); }
       // stops
@@ -73,6 +73,7 @@ class Component extends DCLogic {
         const sx = Math.floor((i * 37.3) % W), sy = Math.floor((i * 7.7) % 12);
         put(sx, sy, (Math.sin(t * 1.5 + i) > 0.3) ? '*' : '.', '#8E7EB8');
       }
+      cells.forEach(([cx, cy, ch, col]) => { g.fillStyle = col; g.fillText(ch, cx * C + 2, cy * 13); });
       g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(this.cv, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(this.cv, 0, 0); g.restore();
       this.raf = requestAnimationFrame(loop);
     };
@@ -86,6 +87,7 @@ class Component extends DCLogic {
 }
 
 mountDC(document.getElementById('app'), Component);
+
 </script>
 </body>
 </html>
