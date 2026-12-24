@@ -23,7 +23,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Chess Bot</h1>
     <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
 
-    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="Kings glide along the board and a hand with a queen knocks each one over, drawn in glowing letters, on a loop." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
+    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A hand knocks over the king with a queen, sets the queen down, takes the king away, and repeats, drawn in glowing letters." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
     <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next move: building it. Your turn to wait.</div>
 
     <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
@@ -61,34 +61,42 @@ class Component extends DCLogic {
     };
     const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
     const lerp = (a, b, k) => a + (b - a) * k;
+    const L3 = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)];
+    const KS = 1.35, PV = [XS - 78, BOARD], FALL = -1.5;
+    const rot = (a, x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    const g0 = rot(FALL, 78, -200); const GRAB = [PV[0] + g0[0], PV[1] + g0[1] - 40, 0];
+    const OFF = [1750, -330, 0.2], RDY = [1260, -40, 0.35], HIT = [770, 135, 0.62], FOL = [700, 175, 0.78], PUT = [XS + 40, BOARD - 290, 0];
+    const SP = 1250, CYC = 6.4;
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, p = (t % T) / T;
+      const k = (ts / 1000) % CYC;
       o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH);
       o.setTransform(SC, 0, 0, SC, 0, 0);
-      // kings gliding left
-      const n0 = Math.floor(t / T) - 2;
-      for (let i = n0; i <= n0 + 4; i++) {
-        const tc = (i + P_HIT) * T, x = XS + SPEED * (tc - t);
-        if (x < -300 || x > 2000) continue;
-        let ang = 0; if (t > tc) { const a = Math.min(1, (t - tc) / 0.55); ang = -1.5 * a * a; if (a >= 1) ang = -1.5 + Math.sin(Math.min(1, (t - tc - 0.55) / 0.3) * Math.PI) * 0.07; }
-        o.save(); o.translate(x - 78, BOARD); o.rotate(ang); o.translate(78, 0); piece(KING, '#EBD9FF', '#7A5AB8', false); o.restore();
-      }
-      // hand with queen (origin = pinch point at the queen's crown)
-      const R = [1260, -40, 0.35], S = [770, 135, 0.62], F = [700, 175, 0.78];
-      let hp;
-      if (p < P_HIT) { const e = Math.pow(p / P_HIT, 2.2); hp = [lerp(R[0], S[0], e), lerp(R[1], S[1], e), lerp(R[2], S[2], e)]; }
-      else if (p < 0.5) { const e = ease((p - P_HIT) / (0.5 - P_HIT)); hp = [lerp(S[0], F[0], e), lerp(S[1], F[1], e), lerp(S[2], F[2], e)]; }
-      else { const e = ease((p - 0.5) / 0.5); hp = [lerp(F[0], R[0], e), lerp(F[1], R[1], e), lerp(F[2], R[2], e)]; }
+      const slide = ease(Math.min(1, k / 1.0));
+      // last cycle's queen slides away, new king slides in
+      if (k < 1.0) { o.save(); o.translate(PUT[0] - SP * slide, BOARD); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
+      let kingAng = 0, kingHeld = false;
+      if (k > 2.0) { const a = Math.min(1, (k - 2.0) / 0.55); kingAng = FALL * a * a; if (a >= 1) kingAng = FALL + Math.sin(Math.min(1, (k - 2.55) / 0.3) * Math.PI) * 0.07; }
+      if (k > 4.4) kingHeld = true;
+      if (!kingHeld) { o.save(); o.translate(PV[0] + SP * (1 - slide), BOARD); o.rotate(kingAng); o.translate(78, 0); piece(KING, '#EBD9FF', '#7A5AB8', false); o.restore(); }
+      let hp, holdQ = true;
+      if (k < 1.0) hp = L3(OFF, RDY, ease(k / 1.0));
+      else if (k < 2.0) hp = L3(RDY, HIT, Math.pow((k - 1.0) / 1.0, 2.2));
+      else if (k < 2.4) hp = L3(HIT, FOL, ease((k - 2.0) / 0.4));
+      else if (k < 3.2) hp = L3(FOL, PUT, ease((k - 2.4) / 0.8));
+      else if (k < 3.5) { hp = L3(PUT, [PUT[0] + 20, PUT[1] - 60, 0], ease((k - 3.2) / 0.3)); holdQ = false; }
+      else if (k < 4.4) { hp = L3([PUT[0] + 20, PUT[1] - 60, 0], GRAB, ease((k - 3.5) / 0.9)); holdQ = false; }
+      else { hp = L3(GRAB, OFF, ease((k - 4.4) / 1.4)); holdQ = false; }
+      if (!holdQ) { o.save(); o.translate(PUT[0], BOARD); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
       o.save(); o.translate(hp[0], hp[1]); o.rotate(hp[2]);
-      o.save(); o.translate(0, 290); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore();
+      if (holdQ) { o.save(); o.translate(0, 290); piece(QUEEN, '#C8FFF2', '#3E9A8E', true); o.restore(); }
+      if (kingHeld) { const ka = lerp(FALL, -0.35, ease((k - 4.4) / 1.0)); o.save(); o.translate(0, 40); o.rotate(ka); o.translate(0, 200); piece(KING, '#EBD9FF', '#7A5AB8', false); o.restore(); }
       hand(); o.restore();
       // board with moving marks
       o.fillStyle = 'rgba(201,166,240,0.55)'; o.fillRect(0, BOARD, 1672, 6);
-      o.fillStyle = 'rgba(201,166,240,0.35)'; for (let x = -((t * SPEED) % 120); x < 1672; x += 120) o.fillRect(x, BOARD + 12, 40, 4);
-      o.setTransform(1, 0, 0, 1, 0, 0);
+            o.setTransform(1, 0, 0, 1, 0, 0);
       const by = Math.round(BOARD * SC) + 2, rh = OH - by;
       o.save(); o.globalAlpha = 0.28; o.translate(0, by * 2); o.scale(1, -1); o.drawImage(off, 0, by - rh, OW, rh, 0, by - rh, OW, rh); o.restore();
       const px = o.getImageData(0, 0, OW, OH).data;
