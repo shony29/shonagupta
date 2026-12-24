@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Say hello · Shona Gupta</title>
+<meta name="description" content="Send Shona a message in a bottle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F6D8E2}a:hover{color:#FFFFFF}
+.note{transition:transform .8s cubic-bezier(.6,0,.4,1),opacity .8s}
+.note.seal{transform:translate(628px,312px) scale(.04) rotate(40deg);opacity:.2}
+.field{width:100%;box-sizing:border-box;border:3px solid #2A1B4D;background:#FFFDF6;color:#2A1B4D;font-family:'JetBrains Mono',monospace;font-size:14px;padding:0 12px}
+.field:focus-visible,.pbtn:focus-visible{outline:3px solid #5A3CC8;outline-offset:2px}
+.pbtn:hover{background:#FFFFFF}
+@media (prefers-reduced-motion: reduce){.note{transition:none}}
+</style>
+<style>html{background:#120C22}body{margin:0}
+.stage{margin:0 auto}
+html,body{background:#120C22}
+@media (max-width:860px){
+ .stage{width:100% !important;height:auto !important;overflow:visible !important}
+ .stage>canvas{position:relative !important;width:100% !important;height:auto !important}
+ .stage>nav{display:none !important}
+ .stage>form,.stage>div{position:relative !important;left:auto !important;top:auto !important;width:auto !important;margin:-40px 12px 24px}
+ .stage>div:last-child{display:none !important}
+ .note.seal{transform:scale(.05) translateY(-400px);opacity:.2}
+}</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div class="stage" style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
+  <canvas ref="{{cvRef}}" width="1280" height="800" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 800px; display: block"></canvas>
+
+  <nav aria-label="Main" style="position: absolute; top: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(22,15,43,0.86); border: 3px solid #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 13px">
+    <a href="/" style="padding: 10px 14px; text-decoration: none; color: #F6D8E2">← SHONA.GUPTA</a>
+  </nav>
+
+  <sc-if value="{{showIntro}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 72px; top: 150px; width: 520px; box-sizing: border-box; padding: 32px 32px 28px; background: rgba(22,15,43,0.88); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
+      <div style="font-family: 'Silkscreen', monospace; font-size: 13px; color: #FFC9A8; letter-spacing: 0.04em">B.ENG · MCMASTER · 2026 TO 2030</div>
+      <h1 style="margin: 14px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 60px; line-height: 0.95; white-space: nowrap; color: #FFFFFF">Shona Gupta</h1>
+      <p style="margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #F3E6FF">First-year engineering student building robots, circuits and CAD designs, with a soft spot for music and fashion.</p>
+      <div style="display: flex; gap: 12px; margin-top: 26px">
+        <a href="#builds" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: #F6D8E2; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 14px; text-decoration: none; box-shadow: 4px 4px 0 #5A3CC8">See my builds</a>
+        <button type="button" onClick="{{openNote}}" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 3px solid #F6D8E2; background: transparent; color: #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 14px; cursor: pointer">Say hello
+        </button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}">
+    <form class="note {{sealCls}}" onSubmit="{{seal}}" aria-label="Write a note to Shona" style="position: absolute; left: 72px; top: 118px; width: 520px; box-sizing: border-box; padding: 26px 28px; background: #FFF3D6; border: 4px solid #2A1B4D; box-shadow: 6px 6px 0 #5A3CC8; color: #2A1B4D; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-size: 34px; line-height: 1">A note for Shona</h2>
+        <button type="button" onClick="{{cancel}}" aria-label="Close the note" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 18px; cursor: pointer">✕</button>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B4FA8">Write it, roll it up, and I’ll toss it into the lake for you. It opens in your email app, ready to send to my inbox.</p>
+      <label for="sh-name" style="font-family: 'Silkscreen', monospace; font-size: 11px">Your name</label>
+      <input id="sh-name" class="field" name="name" autocomplete="name" placeholder="Your name…" value="{{name}}" onChange="{{typeName}}" style="min-height: 44px; margin-top: -6px">
+      <label for="sh-email" style="font-family: 'Silkscreen', monospace; font-size: 11px">Your email, so I can write back</label>
+      <input id="sh-email" class="field" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" value="{{email}}" onChange="{{typeEmail}}" aria-invalid="{{bad}}" aria-describedby="sh-err" style="min-height: 44px; margin-top: -6px">
+      <label for="sh-msg" style="font-family: 'Silkscreen', monospace; font-size: 11px">Your message</label>
+      <textarea id="sh-msg" class="field" name="message" placeholder="Hi Shona…" value="{{msg}}" onChange="{{typeMsg}}" style="height: 96px; padding-top: 10px; resize: none; margin-top: -6px; background-image: repeating-linear-gradient(transparent 0 23px, #EAD9B8 23px 24px); line-height: 24px"></textarea>
+      <div id="sh-err" aria-live="polite" style="min-height: 16px; font-size: 12px; color: #B4246E">{{err}}</div>
+      <button type="submit" class="pbtn" style="min-height: 52px; border: 3px solid #2A1B4D; background: #FFC9A8; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 15px; cursor: pointer; box-shadow: 4px 4px 0 #2A1B4D">Seal it in a bottle</button>
+    </form>
+  </sc-if>
+
+  <sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 72px; top: 150px; width: 520px; box-sizing: border-box; padding: 30px 32px; background: rgba(22,15,43,0.9); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
+      <div style="font-family: 'Silkscreen', monospace; font-size: 13px; color: #7CF2B0">● Bottle sent</div>
+      <h2 style="margin: 12px 0 0; font-family: 'Pixelify Sans', sans-serif; font-size: 44px; line-height: 1; color: #FFFFFF">It’s on its way!</h2>
+      <p style="margin: 16px 0 0; font-size: 15px; line-height: 1.6; color: #F3E6FF">Thanks, {{who}}. Your email app should have opened with your note: press send there and it’s on its way. I’ll write back to <span style="color: #FFC9A8">{{replyTo}}</span>.</p>
+      <div style="display: flex; gap: 12px; margin-top: 24px">
+        <button type="button" onClick="{{again}}" style="min-height: 48px; padding: 0 18px; background: #F6D8E2; border: 0; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer; box-shadow: 4px 4px 0 #5A3CC8">Send another</button>
+        <button type="button" onClick="{{home}}" style="min-height: 48px; padding: 0 18px; border: 3px solid #F6D8E2; background: transparent; color: #F6D8E2; font-family: 'Silkscreen', monospace; font-size: 13px; cursor: pointer">Back to the lake</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; gap: 24px; padding: 0 24px; background: rgba(14,9,30,0.92); font-size: 12px; color: #CDB8F0">
+    <span style="color: #FFFFFF">bottle.js</span>
+    <span><span style="color: {{dot}}">●</span> {{status}}</span>
+    <span style="margin-left: auto"></span>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { phase: 'write', name: '', email: '', msg: '', err: '' }; this.t0 = 0; this.now = 0; }
+  componentWillUnmount() { this.stop(); clearTimeout(this.tm); if (this.mq) this.mq.removeEventListener('change', this.onMq); }
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = null; }
+  reduced() { return this.mq && this.mq.matches; }
+  begin() {
+    if (!this.cv) return;
+    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!this.onMq) { this.onMq = () => this.begin(); this.mq.addEventListener('change', this.onMq); }
+    this.stop();
+    if (this.reduced()) { this.now = 4; this.draw(4); return; }
+    let last = 0;
+    const loop = (ms) => { this.raf = requestAnimationFrame(loop); if (ms - last < 70) return; last = ms; this.now = ms / 1000; this.draw(this.now); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  draw(t) {
+    const g = this.cv.getContext('2d'), W = 128, H = 80, C = 10;
+    g.fillStyle = '#120C22'; g.fillRect(0, 0, 1280, 800);
+    g.font = '700 12px "JetBrains Mono", monospace'; g.textBaseline = 'top';
+    const ramp = '.:-=+*#%@';
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const sky = (v) => {
+      if (v < 0.35) return mix([42, 27, 82], [122, 76, 178], v / 0.35);
+      if (v < 0.55) return mix([122, 76, 178], [233, 140, 184], (v - 0.35) / 0.2);
+      return mix([233, 140, 184], [255, 196, 160], Math.min(1, (v - 0.55) / 0.07));
+    };
+    const SX = 0.5, SY = 0.565, HZ = 0.62;
+    const tossing = this.state.phase === 'toss' || this.state.phase === 'done';
+    const age = tossing ? (this.reduced() ? 9 : t - this.t0) : -1;
+    const LX = 0.62, LY = 0.8;
+    const ov = {};
+    if (age >= 0) {
+      const B = ['..kkk..', '..kkk..', '..gag..', '..gag..', '.gaaag.', 'gahaaag', 'gahppag', 'gaqppag', 'gaqppag', 'gaqppag', 'gahppag', 'gaappag', '.ggggg.'];
+      const pal = { k: [196, 122, 70], g: [210, 246, 236], a: [190, 236, 226], h: [255, 255, 255], p: [240, 220, 176], q: [200, 170, 120] };
+      const chs = { k: '%', g: '#', a: '+', h: '|', p: '@', q: '=' };
+      const put = (cx, cy, ang, a, wl, sc) => {
+        sc = sc || 1;
+        if (sc < 0.17) { ov[cx + ',' + cy] = { c: [255, 240, 214], ch: sc < 0.1 ? '.' : '+', a }; return; }
+        const bw = B[0].length, bh = B.length, R = Math.ceil(bh * sc / 2) + 1, co = Math.cos(ang), si = Math.sin(ang);
+        let n = 0;
+        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+          const sx = (co * dx + si * dy) / sc + bw / 2, sy = (-si * dx + co * dy) / sc + bh / 2;
+          const row = B[Math.floor(sy)]; if (!row) continue; const q = row[Math.floor(sx)]; if (!q || !pal[q]) continue;
+          let al = (q === 'a' ? 0.4 : 1) * a; if (wl !== undefined && sc > 0.45 && cy + dy > wl) { if (q !== 'g') continue; al *= 0.3; }
+          ov[(cx + dx) + ',' + (cy + dy)] = { c: pal[q], ch: chs[q], a: al }; n++;
+        }
+        if (!n) ov[cx + ',' + cy] = { c: [255, 240, 214], ch: '+', a };
+      };
+      const sx = 98, sy = 70, lx = Math.round(LX * W), ly = Math.round(LY * H), fx = Math.round(SX * W) + 5, fy = Math.round(HZ * H) + 1;
+      if (age < 1.1) {
+        const k = age / 1.1, X = Math.round(sx + (lx - sx) * k), Y = Math.round(sy + (ly - sy) * k - Math.sin(k * Math.PI) * 24);
+        put(X, Y, -0.5 - k * Math.PI * 2.2, 1);
+      } else if (age < 6.6) {
+        const k = Math.min(1, (age - 1.1) / 4.9), e = Math.pow(k, 0.8);
+        const sc = Math.max(0.06, 1 - 0.95 * e);
+        const X = Math.round(lx + (fx - lx) * e), Y = Math.round(ly + (fy - ly) * e + Math.sin(t * 2.6) * 0.6 * sc);
+        const blink = age > 6.0 ? (Math.floor(age * 8) % 2 ? 1 : 0.4) : 1;
+        put(X, Y, -1.25 + Math.sin(t * 2.2) * 0.14 + (age < 1.6 ? (1.6 - age) * 0.8 : 0), blink, Y + 1, age > 6.0 ? 0.06 : sc);
+      }
+      if (age > 1.1 && age < 1.8) { const a = (age - 1.1) / 0.7; for (let i = 0; i < 9; i++) { const ang = Math.PI * (0.15 + 0.7 * i / 8); ov[Math.round(lx + Math.cos(ang) * 7 * a) + ',' + Math.round(ly - Math.sin(ang) * 9 * a + 6 * a * a)] = { c: [255, 243, 248], ch: i % 2 ? '.' : '*', a: 1 - a * 0.5 }; } }
+      this.vanish = [fx, fy];
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = x / W, v = y / H, h = hash(x, y);
+      let c = null, ch = null;
+      const dx = (u - SX) * 1.6, dy = v - SY, d = Math.sqrt(dx * dx + dy * dy);
+      const sway = Math.sin(t * 1.2) * 0.035 * Math.max(0, (v - 0.31) / 0.38);
+      const inLeaf = [[0.8, 0.17, 0.12], [0.92, 0.11, 0.13], [0.69, 0.22, 0.08], [1.0, 0.24, 0.1]].some(b => { const ex = (u - b[0]) * 1.6, ey = v - b[1]; return ex * ex + ey * ey < b[2] * b[2] * (0.85 + 0.15 * h); });
+      const branchY = 0.30 + (u - 0.8) * (u - 0.8) * 2.2;
+      if (inLeaf) { c = h > 0.72 ? [236, 150, 192] : mix([60, 34, 98], [104, 62, 150], hash(x + Math.floor(t * 2), y) * 0.6); }
+      else if (u > 0.86 && u < 0.895 && v > 0.18 && v < 0.9) { c = [34, 22, 56]; ch = '#'; }
+      else if (u > 0.66 && u < 0.88 && Math.abs(v - branchY) < 0.014) { c = [40, 26, 64]; ch = '='; }
+      else if (v > 0.31 && v < 0.68 && (Math.abs(u - (0.715 + sway)) < 0.004 || Math.abs(u - (0.765 + sway)) < 0.004)) { c = [246, 216, 226]; ch = '|'; }
+      else if (v >= 0.67 && v < 0.69 && u > 0.708 + sway && u < 0.772 + sway) { c = [255, 201, 168]; ch = '='; }
+      else if (u > 0.58 && v > 0.84 - (u - 0.58) * 0.28) { c = h > 0.93 ? [246, 170, 205] : [54, 34, 90]; ch = h > 0.93 ? '*' : (h > 0.5 ? ',' : '\''); }
+      else if (v < HZ) {
+        const hill = 0.555 + 0.022 * Math.sin(u * 7 + 1) + 0.012 * Math.sin(u * 19);
+        if (d < 0.072) { c = [255, 228, 176]; }
+        else if (v > hill) { c = mix([84, 52, 128], [150, 92, 160], (v - hill) / 0.07 * 0.4); }
+        else {
+          c = sky(v); const glow = Math.max(0, 1 - d / 0.32); c = mix(c, [255, 214, 170], glow * glow * 0.6);
+          if (v < 0.42 && h > 0.982) { const b = 0.55 + 0.45 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = b > 0.8 ? '*' : '+'; }
+        }
+      } else {
+        const k = (v - HZ) / (1 - HZ), mv = HZ - (v - HZ) * 0.9;
+        c = mix(sky(mv), [40, 26, 80], 0.45 + k * 0.35);
+        const w = 0.025 + k * 0.09, rip = Math.sin(v * 140 - t * 3 + u * 14 + h * 2);
+        if (Math.abs(u - SX) < w && rip > 0.05) { c = mix([255, 206, 166], c, k * 0.55); ch = '~'; }
+        else if (rip > 0.92) { c = mix(c, [246, 216, 226], 0.35); ch = '-'; }
+        if (age > 1.1 && age < 3.4) {
+          const a = age - 1.1, ex = (u - LX) * 1.6, ey = (v - LY) * 3.2, r = Math.sqrt(ex * ex + ey * ey);
+          [0, 0.35, 0.7].forEach(o => { const R = (a - o) * 0.09; if (R > 0 && Math.abs(r - R) < 0.008) { c = mix(c, [255, 230, 240], Math.max(0, 0.6 - a / 3.8)); ch = '~'; } });
+        }
+        if (age > 6.6 && age < 7.8 && this.vanish) {
+          const a = age - 6.6, ex = (x - this.vanish[0]) / W * 1.6, ey = (y - this.vanish[1]) / H * 3.2, r = Math.sqrt(ex * ex + ey * ey), R = a * 0.025;
+          if (Math.abs(r - R) < 0.01) { c = mix(c, [255, 243, 248], Math.max(0, 0.8 - a / 2)); ch = '~'; }
+        }
+      }
+      const o = ov[x + ',' + y];
+      if (o && o.a > 0) { c = mix(c, o.c, o.a); if (o.a > 0.35) ch = o.ch; }
+      const L = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
+      if (!ch) ch = ramp[Math.min(ramp.length - 1, Math.floor(Math.pow(L, 0.85) * ramp.length))];
+      { const gy = (c[0] + c[1] + c[2]) / 3, S = gy > 170 ? 1.25 : 1.55, B = gy > 170 ? 1.0 : 1.32, warm = c[0] > c[2] ? 1.12 : 1;
+        const r = Math.max(0, Math.min(255, (gy + (c[0] - gy) * S) * B * warm + 6)), gg = Math.max(0, Math.min(255, (gy + (c[1] - gy) * S) * B + 2)), b = Math.max(0, Math.min(255, (gy + (c[2] - gy) * S) * B + 10));
+        g.fillStyle = 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; }
+      g.fillText(ch, x * C, y * C);
+    }
+    g.fillStyle = '#F6AACD';
+    for (let i = 0; i < 16; i++) {
+      const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
+      g.fillText(i % 2 ? '•' : '*', Math.floor(px * W) * C, Math.floor(py * H) * C);
+    }
+    if (age > 7.8 && this.state.phase === 'toss' && !this.doneSent) { this.doneSent = true; this.setState({ phase: 'done' }); }
+    g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(this.cv, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(this.cv, 0, 0); g.restore();
+  }
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); };
+    const ph = this.state.phase;
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.state.email.trim());
+    const statusMap = { idle: 'running · the lake is calm', write: 'writing a note…', seal: 'rolling up the note…', toss: 'bottle.drift() · sinking into the sunset', done: 'delivered · the lake is calm again' };
+    return {
+      cvRef: this._ref,
+      showIntro: false, showNote: ph === 'write' || ph === 'seal', showDone: ph === 'done',
+      sealCls: ph === 'seal' ? 'seal' : '',
+      name: this.state.name, email: this.state.email, msg: this.state.msg, err: this.state.err, bad: this.state.err ? 'true' : 'false',
+      typeName: (e) => this.setState({ name: e.target.value }),
+      typeEmail: (e) => this.setState({ email: e.target.value, err: '' }),
+      typeMsg: (e) => this.setState({ msg: e.target.value }),
+      openNote: () => this.setState({ phase: 'write', err: '' }),
+      cancel: () => { window.location.href = '/'; },
+      seal: (e) => {
+        e.preventDefault();
+        if (!ok) { this.setState({ err: 'Add your email so Shona can write back, like you@example.com.' }); const el = document.getElementById('sh-email'); if (el) el.focus(); return; }
+        if (!this.state.msg.trim()) { this.setState({ err: 'Write a little message first.' }); return; }
+        this.doneSent = false;
+        const subj = 'A message in a bottle from ' + (this.state.name.trim() || 'a visitor');
+        const bod = this.state.msg.trim() + '\n\n— ' + (this.state.name.trim() || 'a visitor') + ' (' + this.state.email.trim() + ')';
+        window.location.href = 'mailto:shuchig2910@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bod);
+        if (this.reduced()) { this.t0 = 0; this.setState({ phase: 'done' }); this.draw(9); return; }
+        this.setState({ phase: 'seal' });
+        clearTimeout(this.tm);
+        this.tm = setTimeout(() => { this.t0 = this.now; this.setState({ phase: 'toss' }); }, 820);
+      },
+      who: this.state.name.trim() || 'friend', replyTo: this.state.email.trim(),
+      again: () => this.setState({ phase: 'write', msg: '' }),
+      home: () => { window.location.href = '/'; },
+      status: statusMap[ph], dot: ph === 'done' ? '#7CF2B0' : (ph === 'toss' ? '#FFC9A8' : '#7CF2B0')
+    };
+  }
+}
+
+mountDC(document.getElementById('app'), Component);
+</script>
+</body>
+</html>

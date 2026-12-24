@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation App · Shona Gupta</title>
+<meta name="description" content="Coming soon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+</style>
+<style>html{background:#120C22}body{margin:0}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}}</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div style="width: 100%; background-color: #120C22; background-image: radial-gradient(rgba(201,166,240,0.16) 1px, transparent 1.2px); background-size: 34px 34px; font-family: 'JetBrains Mono', monospace; color: #E2D8F5">
+  <div style="max-width: 900px; margin: 0 auto; padding: 48px 32px 64px; box-sizing: border-box">
+    <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← all builds</a>
+    <div style="margin-top: 22px; display: inline-block; padding: 5px 10px; border: 1px solid rgba(246,170,205,0.6); border-radius: 4px; font-family: 'Silkscreen', monospace; font-size: 11px; color: #F6AACD">Coming soon</div>
+    <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Navigation App</h1>
+    <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
+
+    <canvas ref="{{cvRef}}" width="1672" height="520" role="img" aria-label="A little glowing train rolling along a track between stops, still on its way." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 520; display: block"></canvas>
+    <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next stop: launch. Still on its way.</div>
+
+    <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/hello">Say hello</a> and I’ll let you know.</p>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  begin() {
+    const g = this.cv.getContext('2d');
+    const C = 11, W = 152, H = 40;
+    const loop = (ts) => {
+      if (!this.cv) return;
+      const t = ts / 1000;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+      g.clearRect(0, 0, 1672, 520);
+      g.font = '700 13px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      const put = (cx, cy, ch, col) => { if (cx < 0 || cx >= W || cy < 0 || cy >= H) return; g.fillStyle = col; g.fillText(ch, cx * C + 2, cy * 13); };
+      // track
+      for (let x = 0; x < W; x++) { put(x, 30, '=', '#7F6EA8'); if (x % 4 === 0) put(x, 31, '#', '#4A3F6E'); }
+      // stops
+      const stops = [18, 76, 134];
+      stops.forEach((s, i) => {
+        for (let y = 18; y < 30; y++) put(s, y, '|', '#B9A9D9');
+        const lit = i === 2 ? (Math.sin(t * 3) > 0 ? '#FFC9A8' : '#7F6EA8') : '#C9A6F0';
+        for (let dx = -2; dx <= 2; dx++) for (let dy = 15; dy <= 17; dy++) put(s + dx, dy, '@', lit);
+      });
+      // train
+      const len = 30, speed = 14, span = W + len + 20;
+      const head = ((t * speed) % span) - len;
+      for (let i = 0; i < len; i++) {
+        const x = Math.floor(head + i);
+        const car = Math.floor(i / 10), inCar = i % 10;
+        const body = car === 2 ? '#F6AACD' : '#C9A6F0';
+        for (let y = 22; y <= 28; y++) {
+          let ch = '%', col = body;
+          if (inCar === 9) { ch = ' '; }
+          else if (y === 22) { ch = '='; col = '#FFFFFF'; }
+          else if ((y === 24 || y === 25) && inCar >= 2 && inCar <= 7) { ch = '+'; col = '#FFE7A8'; }
+          else if (y === 28) { ch = (inCar === 1 || inCar === 7) ? 'O' : '-'; col = (inCar === 1 || inCar === 7) ? '#FFFFFF' : body; }
+          if (ch !== ' ') put(x, y, ch, col);
+        }
+        if (car === 2 && inCar === 8) for (let y = 23; y <= 26; y++) put(x + 1, y, '>', '#F6AACD');
+      }
+      // stars
+      for (let i = 0; i < 26; i++) {
+        const sx = Math.floor((i * 37.3) % W), sy = Math.floor((i * 7.7) % 12);
+        put(sx, sy, (Math.sin(t * 1.5 + i) > 0.3) ? '*' : '.', '#8E7EB8');
+      }
+      g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(this.cv, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(this.cv, 0, 0); g.restore();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+  renderVals() {
+    if (!this._ref) this._ref = (el) => { this.stop(); this.cv = el; if (el) this.begin(); };
+    return { cvRef: this._ref };
+  }
+}
+
+mountDC(document.getElementById('app'), Component);
+</script>
+</body>
+</html>

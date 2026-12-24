@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotic Gripper · Shona Gupta</title>
+<meta name="description" content="A rack-and-pinion gripper and Python program that pack warehouse orders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+.toc a{color:#7F6EA8;text-decoration:none}.toc a:hover{color:#FFFFFF}
+.rk{min-width:44px;height:44px;border:0;border-radius:22px;background:#2B2540;color:#FFFFFF;font:600 15px 'JetBrains Mono',monospace;cursor:pointer}
+.rk:hover{background:#4A3F6E}.rk.ar{background:#3D6FD6}.rk.ar:hover{background:#5A88E8}.rk.ok{background:#D6455C}.rk.ok:hover{background:#E8667A}
+.h2{margin:0;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:30px;color:#FFFFFF;text-shadow:0 0 12px rgba(201,166,240,0.4)}
+.p{margin:14px 0 0;font-size:14.5px;line-height:1.8;color:#E2D8F5}
+.cap{margin-top:10px;font-size:12px;line-height:1.6;color:#8E7EB8;text-align:center}
+.img{width:100%;display:block;border-radius:6px;border:1px solid rgba(201,166,240,0.25)}
+.tb{width:100%;margin-top:18px;border-collapse:collapse;font-size:13px}
+.tb th{text-align:left;padding:8px 12px 8px 0;font-family:'Silkscreen',monospace;font-weight:400;font-size:11px;color:#8E7EB8;border-bottom:1px solid rgba(201,166,240,0.35)}
+.tb td{padding:10px 12px 10px 0;vertical-align:top;line-height:1.55;color:#E2D8F5;border-bottom:1px solid rgba(201,166,240,0.15)}
+.tb td:first-child{color:#FFC9A8;white-space:nowrap}
+.pk{padding:9px 14px;border:1px solid rgba(201,166,240,0.45);border-radius:6px;background:#2B2540;color:#FFFFFF;font:600 13px 'JetBrains Mono',monospace;cursor:pointer}
+.pk:hover{background:#4A3F6E}.pk:disabled{opacity:0.4;cursor:default}
+</style>
+<style>html{background:#120C22}body{margin:0}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}}</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div style="width: 100%; background-color: #120C22; background-image: radial-gradient(rgba(201,166,240,0.16) 1px, transparent 1.2px); background-size: 34px 34px; font-family: 'JetBrains Mono', monospace; color: #E2D8F5">
+  <div style="max-width: 1100px; margin: 0 auto; padding: 48px 32px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px">
+
+    <nav class="toc" aria-label="On this page" style="flex: 1 1 160px; max-width: 180px; padding-top: 200px; display: flex; flex-direction: column; gap: 12px; font-size: 12px">
+      <a href="#gr-overview">— overview</a>
+      <a href="#gr-goal">— the challenge</a>
+      <a href="#gr-rack">— the rack problem</a>
+      <a href="#gr-mine">— what I did</a>
+      <a href="#gr-outcome">— the outcome</a>
+      <a href="#gr-skills">— skills</a>
+      <a href="#gr-reflection">— reflection</a>
+    </nav>
+
+    <article style="flex: 999 1 640px; min-width: 0; max-width: 760px">
+      <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← all builds</a>
+      <h1 style="margin: 22px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Robotic Gripper</h1>
+      <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A robotic end effector that packs warehouse orders.</p>
+      <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Autodesk Inventor · Python · Quanser QArm · ENGINEER 1P13 Project 1 · Fall 2026</p>
+
+      <section id="gr-overview" style="margin-top: 40px">
+        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> A 3D-printed rack-and-pinion gripper and a Python program that pack customer orders on a robotic arm. It packed 5 of our 6 test items, and the software ran from login to order summary.</p>
+        <img class="img" src="/assets/gripper-final.jpg" alt="CAD model of the final gripper: a gear between a sliding rack and a fixed arm, mounted on the QArm" style="margin-top: 28px">
+        <div class="cap">Our final rack-and-pinion gripper on the QArm platform (team CAD model).</div>
+        <table class="tb" aria-label="Robotic gripper at a glance">
+          <tr><th scope="col">At a glance</th><th scope="col"></th></tr>
+          <tr><td>Team</td><td>Four people</td></tr>
+          <tr><td>My role</td><td>Administrator, CAD, login system</td></tr>
+          <tr><td>Mechanism</td><td>Rack and pinion: a servo turns a gear, which slides one jaw toward a fixed arm</td></tr>
+          <tr><td>Result</td><td>Packed 5 of 6 items</td></tr>
+          <tr><td>Tools</td><td>Autodesk Inventor, Python, Quanser QArm, 3D printing</td></tr>
+        </table>
+      </section>
+
+      <section id="gr-goal" style="margin-top: 72px">
+        <h2 class="h2">The challenge</h2>
+        <p class="p">We had to pack customer orders automatically with a Quanser QArm. That meant one gripper that could hold six very different items, including a sponge, a chess rook and a witch hat. It also meant a program that could take a customer from login to receipt.</p>
+      </section>
+
+      <section id="gr-rack" style="margin-top: 72px">
+        <h2 class="h2">The rack problem</h2>
+        <p class="p">Our gripper uses a rack and pinion: a servo turns a gear, which slides one jaw toward a fixed arm. In testing, the rack kept falling off the platform, so we tried a few fixes.</p>
+        <table class="tb" aria-label="Fixes we tried for the rack">
+          <tr><th scope="col">We tried</th><th scope="col">What happened</th></tr>
+          <tr><td>A hair tie</td><td>Didn’t hold the rack in place</td></tr>
+          <tr><td>A rubber band</td><td>Jammed the gear</td></tr>
+          <tr><td>A printed housing</td><td>Too much friction for the rack to slide</td></tr>
+          <tr><td>Support plate + duct tape</td><td>Worked. The tape was smooth, so the rack slid easily</td></tr>
+        </table>
+        <figure style="margin: 28px auto 0; max-width: 420px"><img class="img" src="/assets/gripper-housing.jpg" alt="CAD model of a closed rectangular housing for the rack"><div class="cap">The closed housing we modelled before the support plate.</div></figure>
+      </section>
+
+      <section id="gr-mine" style="margin-top: 72px">
+        <h2 class="h2">What I did</h2>
+        <table class="tb" aria-label="My part of the project">
+          <tr><th scope="col">Area</th><th scope="col">My contribution</th></tr>
+          <tr><td>Concept and CAD</td><td>Sketched two grippers and modelled a rack-and-pinion version in Autodesk Inventor. Our final design uses the same mechanism.</td></tr>
+          <tr><td>Code</td><td>Planned and wrote sign_up() and authenticate(), which check new user IDs, enforce password rules and let users retry a failed login.</td></tr>
+          <tr><td>Teamwork</td><td>Our team’s Administrator, and helped with the customer_summary() function.</td></tr>
+        </table>
+        <figure style="margin: 28px auto 0; max-width: 420px"><img class="img" src="/assets/gripper-sketch.jpg" alt="Pencil sketch of a rack-and-pinion gripper with labelled rack, pinion and foam cushioning" style="background: #FFFFFF"><div class="cap">My rack-and-pinion concept sketch.</div></figure>
+        <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start">
+          <figure style="margin: 0; padding: 18px 10px 14px; border: 1px solid rgba(201,166,240,0.25); border-radius: 6px; background: rgba(43,37,64,0.35)">
+            <div style="font-family: 'Silkscreen', monospace; font-size: 11px; color: #FFC9A8; text-align: center; margin-bottom: 10px">sign_up()</div>
+<svg viewBox="0 0 420 726" width="100%" role="img" aria-label="sign_up() flowchart" style="display:block;max-width:420px;margin:0 auto">
+<defs><marker id="ahsi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C9A6F0"/></marker></defs>
+<rect x="21.0" y="16" width="206" height="34" rx="17.0" fill="rgba(246,170,205,0.14)" stroke="#F6AACD" stroke-width="1.5"/><text x="124" y="37.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">start sign_up()</text>
+<line x1="124" y1="50" x2="124" y2="78" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="31.0,80 227.0,80 217.0,120 21.0,120" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="124" y="104.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">input new userid</text>
+<line x1="124" y1="120" x2="124" y2="148" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="31.0,150 227.0,150 217.0,190 21.0,190" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="124" y="174.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">read users.csv</text>
+<line x1="124" y1="190" x2="124" y2="218" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="124,220 224.0,249.0 124,278 24.0,249.0" fill="rgba(255,201,168,0.1)" stroke="#FFC9A8" stroke-width="1.5"/><text x="124" y="253.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">userid taken?</text>
+<line x1="124" y1="278" x2="124" y2="306" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<text x="132" y="295" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">no</text>
+<polygon points="31.0,308 227.0,308 217.0,348 21.0,348" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="124" y="332.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">input new password</text>
+<line x1="124" y1="348" x2="124" y2="376" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="124,378 224.0,407.0 124,436 24.0,407.0" fill="rgba(255,201,168,0.1)" stroke="#FFC9A8" stroke-width="1.5"/><text x="124" y="411.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">password secure?</text>
+<line x1="124" y1="436" x2="124" y2="464" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<text x="132" y="453" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">yes</text>
+<rect x="21.0" y="466" width="206" height="40" rx="3" fill="rgba(201,166,240,0.06)" stroke="#8E7EB8" stroke-width="1.5" stroke-dasharray="5 4"/><text x="124" y="490.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8E7EB8">encrypt password</text>
+<text x="233.0" y="490.0" font-family="Silkscreen, monospace" font-size="9" fill="#8E7EB8">removed</text>
+<line x1="124" y1="506" x2="124" y2="534" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="31.0,536 227.0,536 217.0,576 21.0,576" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="124" y="553.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">save userid + password</text><text x="124" y="567.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">to users.csv</text>
+<line x1="124" y1="576" x2="124" y2="604" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<polygon points="31.0,606 227.0,606 217.0,646 21.0,646" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="124" y="630.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">print &quot;sign-up successful&quot;</text>
+<line x1="124" y1="646" x2="124" y2="674" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<rect x="21.0" y="676" width="206" height="34" rx="17.0" fill="rgba(246,170,205,0.14)" stroke="#F6AACD" stroke-width="1.5"/><text x="124" y="697.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">return None</text>
+<line x1="224.0" y1="249.0" x2="274.0" y2="249.0" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<text x="250.0" y="242.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">yes</text>
+<polygon points="286.0,229.0 412.0,229.0 402.0,269.0 276.0,269.0" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="344" y="246.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">print</text><text x="344" y="260.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">&quot;userid taken&quot;</text>
+<polyline points="344,229.0 344,100.0 229.0,100.0" fill="none" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<line x1="224.0" y1="407.0" x2="274.0" y2="407.0" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+<text x="250.0" y="400.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">no</text>
+<polygon points="286.0,387.0 412.0,387.0 402.0,427.0 276.0,427.0" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="344" y="404.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">print</text><text x="344" y="418.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">password rules</text>
+<polyline points="344,387.0 344,328.0 229.0,328.0" fill="none" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahsi)"/>
+</svg>
+            <div class="cap">Creates a new account. The encryption step was later removed.</div>
+          </figure>
+          <figure style="margin: 0; padding: 18px 10px 14px; border: 1px solid rgba(201,166,240,0.25); border-radius: 6px; background: rgba(43,37,64,0.35)">
+            <div style="font-family: 'Silkscreen', monospace; font-size: 11px; color: #FFC9A8; text-align: center; margin-bottom: 10px">authenticate()</div>
+<svg viewBox="0 0 470 586" width="100%" role="img" aria-label="authenticate() flowchart" style="display:block;max-width:470px;margin:0 auto">
+<defs><marker id="ahau" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#C9A6F0"/></marker></defs>
+<rect x="153.0" y="16" width="164" height="34" rx="17.0" fill="rgba(246,170,205,0.14)" stroke="#F6AACD" stroke-width="1.5"/><text x="235" y="37.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">start authenticate()</text>
+<line x1="235" y1="50" x2="235" y2="78" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<polygon points="163.0,80 317.0,80 307.0,120 153.0,120" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="235" y="97.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">input userid</text><text x="235" y="111.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">and password</text>
+<line x1="235" y1="120" x2="235" y2="148" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<polygon points="163.0,150 317.0,150 307.0,190 153.0,190" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="235" y="174.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">read users.csv</text>
+<line x1="235" y1="190" x2="235" y2="218" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<polygon points="235,220 318.0,249.0 235,278 152.0,249.0" fill="rgba(255,201,168,0.1)" stroke="#FFC9A8" stroke-width="1.5"/><text x="235" y="253.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">userid found?</text>
+<line x1="235" y1="278" x2="235" y2="306" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<text x="243" y="295" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">yes</text>
+<rect x="153.0" y="308" width="164" height="40" rx="3" fill="rgba(201,166,240,0.06)" stroke="#8E7EB8" stroke-width="1.5" stroke-dasharray="5 4"/><text x="235" y="325.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8E7EB8">encrypt entered</text><text x="235" y="339.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8E7EB8">password</text>
+<text x="323.0" y="332.0" font-family="Silkscreen, monospace" font-size="9" fill="#8E7EB8">removed</text>
+<line x1="235" y1="348" x2="235" y2="376" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<polygon points="235,378 318.0,407.0 235,436 152.0,407.0" fill="rgba(255,201,168,0.1)" stroke="#FFC9A8" stroke-width="1.5"/><text x="235" y="404.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">matches stored</text><text x="235" y="418.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">password?</text>
+<line x1="235" y1="436" x2="235" y2="464" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<text x="243" y="453" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">yes</text>
+<polygon points="163.0,466 317.0,466 307.0,506 153.0,506" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="235" y="483.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">print</text><text x="235" y="497.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">&quot;login successful&quot;</text>
+<line x1="235" y1="506" x2="235" y2="534" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<rect x="153.0" y="536" width="164" height="34" rx="17.0" fill="rgba(246,170,205,0.14)" stroke="#F6AACD" stroke-width="1.5"/><text x="235" y="557.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">return userid</text>
+<line x1="318.0" y1="249.0" x2="344.0" y2="249.0" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<text x="332.0" y="242.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">no</text>
+<rect x="346.0" y="229.0" width="118" height="40" rx="3" fill="rgba(201,166,240,0.06)" stroke="#C9A6F0" stroke-width="1.5"/><text x="405" y="246.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">call</text><text x="405" y="260.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">sign_up()</text>
+<polyline points="405,229.0 405,100.0 319.0,100.0" fill="none" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<line x1="152.0" y1="407.0" x2="126.0" y2="407.0" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+<text x="138.0" y="400.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#FFC9A8">no</text>
+<polygon points="16.0,387.0 124.0,387.0 114.0,427.0 6.0,427.0" fill="rgba(201,166,240,0.12)" stroke="#C9A6F0" stroke-width="1.5"/><text x="65" y="404.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">print</text><text x="65" y="418.0" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#E2D8F5">&quot;login failed&quot;</text>
+<polyline points="65,387.0 65,100.0 151.0,100.0" fill="none" stroke="#C9A6F0" stroke-width="1.5" marker-end="url(#ahau)"/>
+</svg>
+            <div class="cap">Logs a user in. New users go to sign_up(), and a failed login lets them try again.</div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="gr-outcome" style="margin-top: 72px">
+        <h2 class="h2">The outcome</h2>
+        <p class="p">We packed five of the six items. The bowl was the exception: our thick, rectangular arms couldn’t get a secure hold on its smooth, curved surface. The software ran from login to order summary.</p>
+      </section>
+
+      <section id="gr-skills" style="margin-top: 72px">
+        <h2 class="h2">Skills</h2>
+        <table class="tb" aria-label="Skills and where I can use them">
+          <tr><th scope="col">Skill</th><th scope="col">Where I can use it</th></tr>
+          <tr><td>CAD and prototyping</td><td>Design teams and co-ops</td></tr>
+          <tr><td>Python and input checks</td><td>Software courses and research data</td></tr>
+          <tr><td>Testing and problem solving</td><td>Any lab or workplace</td></tr>
+          <tr><td>Flowcharts and peer review</td><td>Any shared project</td></tr>
+        </table>
+      </section>
+
+      <section id="gr-reflection" style="margin-top: 72px">
+        <h2 class="h2">Reflection</h2>
+        <p class="p"><strong style="color: #FFC9A8">Why didn’t we hold the rack in place from the start?</strong> Nothing held it from above or below, so it was bound to come loose. I think we should have designed a housing from the beginning. But would that have solved everything? When we printed one, it had too much friction. I had been thinking about how to hold the part still, when it also needed to move freely.</p>
+        <p class="p"><strong style="color: #FFC9A8">Was grip really the problem?</strong> We went from foam to rubber bands to silicone squishies, and the bowl still slipped. I now think the shape of the arms mattered just as much. Thinner arms could have gripped one section of the bowl instead of trying to hold the whole thing. Next time, I’d try that before changing the material again.</p>
+        <p class="p"><strong style="color: #FFC9A8">Does a good solution have to be complicated?</strong> My flowchart included password encryption, but our TA suggested removing it, so I did. For a class demo, the simpler version did the job. For real customers, I’d want that protection back.</p>
+        <p class="p"><strong style="color: #FFC9A8">What kind of teammate am I?</strong> I like getting to the bottom of a problem, and I often found myself guiding the group. I now wonder whether I explained my thinking as well as I could have. In my next project, I want to share what I know more openly, so we can all build on it together.</p>
+      </section>
+
+      <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid rgba(201,166,240,0.25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #8E7EB8">
+        <a href="/" style="font-family: 'Silkscreen', monospace; text-decoration: none">← all builds</a>
+        <span>Built with my ENGINEER 1P13 team of four.</span>
+      </footer>
+    </article>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+
+mountDC(document.getElementById('app'), Component);
+</script>
+</body>
+</html>

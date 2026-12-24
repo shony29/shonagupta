@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardBot · Shona Gupta</title>
+<meta name="description" content="An automatic whiteboard eraser and writer, built with Arduino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+.toc a{color:#7F6EA8;text-decoration:none}.toc a:hover{color:#FFFFFF}
+.rk{min-width:44px;height:44px;border:0;border-radius:22px;background:#2B2540;color:#FFFFFF;font:600 15px 'JetBrains Mono',monospace;cursor:pointer}
+.rk:hover{background:#4A3F6E}.rk.ar{background:#3D6FD6}.rk.ar:hover{background:#5A88E8}.rk.ok{background:#D6455C}.rk.ok:hover{background:#E8667A}
+.h2{margin:0;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:30px;color:#FFFFFF;text-shadow:0 0 12px rgba(201,166,240,0.4)}
+.p{margin:14px 0 0;font-size:14.5px;line-height:1.8;color:#E2D8F5}
+.cap{margin-top:10px;font-size:12px;line-height:1.6;color:#8E7EB8;text-align:center}
+.img{width:100%;display:block;border-radius:6px;border:1px solid rgba(201,166,240,0.25)}
+.tb{width:100%;margin-top:18px;border-collapse:collapse;font-size:13px}
+.tb th{text-align:left;padding:8px 12px 8px 0;font-family:'Silkscreen',monospace;font-weight:400;font-size:11px;color:#8E7EB8;border-bottom:1px solid rgba(201,166,240,0.35)}
+.tb td{padding:10px 12px 10px 0;vertical-align:top;line-height:1.55;color:#E2D8F5;border-bottom:1px solid rgba(201,166,240,0.15)}
+.tb td:first-child{color:#FFC9A8;white-space:nowrap}
+</style>
+<style>html{background:#120C22}body{margin:0}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}}</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div style="width: 100%; background-color: #120C22; background-image: radial-gradient(rgba(201,166,240,0.16) 1px, transparent 1.2px); background-size: 34px 34px; font-family: 'JetBrains Mono', monospace; color: #E2D8F5">
+  <div style="max-width: 1100px; margin: 0 auto; padding: 48px 32px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 48px">
+
+    <nav class="toc" aria-label="On this page" style="flex: 1 1 160px; max-width: 180px; padding-top: 200px; display: flex; flex-direction: column; gap: 12px; font-size: 12px">
+      <a href="#bb-overview">— overview</a>
+      <a href="#bb-why">— why we built it</a>
+      <a href="#bb-try">— try it</a>
+      <a href="#bb-how">— how it works</a>
+      <a href="#bb-design">— designing it</a>
+      <a href="#bb-motors">— the motor problem</a>
+      <a href="#bb-circuit">— the circuit</a>
+      <a href="#bb-learned">— what I learned</a>
+    </nav>
+
+    <article style="flex: 999 1 640px; min-width: 0; max-width: 760px">
+      <a href="/" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← all builds</a>
+      <h1 style="margin: 22px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">BoardBot</h1>
+      <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">An automatic whiteboard eraser and writer.</p>
+      <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Arduino Uno · FreeCAD · Dec 2025 to Jan 2026</p>
+
+      <canvas ref="{{bnRef}}" width="1520" height="400" role="img" aria-label="Glowing-letter BoardBot sweeping across a whiteboard, erasing a graph and notes in an S-pattern." style="margin-top: 28px; width: 100%; aspect-ratio: 1520 / 400; display: block"></canvas>
+      <section id="bb-overview" style="margin-top: 40px">
+        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> Magnets hold BoardBot on the whiteboard, two geared motors drive it at about 30 cm/s, and two servo arms lower either an eraser or a marker. From a remote you can erase the whole board in an S-pattern, draw a graph or a table, calibrate it, or drive it by hand, while an LCD shows the menus.</p>
+        <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+          <img class="img" src="/assets/boardbot.jpg" alt="BoardBot from above: a blue 3D-printed robot with two wheels and an LCD" style="aspect-ratio: 4 / 3; object-fit: cover">
+          <img class="img" src="/assets/boardbot-inside.jpg" alt="Inside BoardBot: the soldered board, wiring and a motor in the blue casing" style="aspect-ratio: 4 / 3; object-fit: cover">
+        </div>
+        <div class="cap">Left: BoardBot from above, in blue PLA. Right: the soldered board, wiring and motors packed inside.</div>
+        <table class="tb" aria-label="BoardBot at a glance">
+          <tr><th scope="col">At a glance</th><th scope="col"></th></tr>
+          <tr><td>Prototypes</td><td>15 designs, about 1 kg of filament</td></tr>
+          <tr><td>Grip</td><td>34 magnet pockets, so the hold could be tuned</td></tr>
+          <tr><td>Speed</td><td>30 cm/s</td></tr>
+          <tr><td>Electronics</td><td>Arduino Uno, L293D motor driver, 2 geared DC motors, 2 servos, IR receiver, 16×2 I2C LCD</td></tr>
+          <tr><td>Code</td><td>About 900 lines across config.hpp and main.cpp</td></tr>
+        </table>
+      </section>
+
+      <section id="bb-why" style="margin-top: 72px">
+        <h2 class="h2">Why we built it</h2>
+        <p class="p">Whiteboards are great for studying, like writing out lab details or graphs for biology, but setting up and cleaning them is tiring. The library boards had two problems: people didn’t erase them, and they were really tall. Drawing straight lines for graphs is hard, too. So we asked: what if a device did it for you, so you could start it during a lab and come back to graph your data?</p>
+      </section>
+
+      <section id="bb-try" style="margin-top: 72px">
+        <h2 class="h2">Try it</h2>
+        <p class="p">Press <strong style="color: #FFC9A8">1</strong> to erase, <strong style="color: #FFC9A8">4</strong> to draw, and <strong style="color: #FFC9A8">#</strong> to stop.</p>
+        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+          <div style="flex: 1 1 420px; min-width: 0">
+            <canvas ref="{{cvRef}}" width="1040" height="600" role="img" aria-label="A whiteboard with BoardBot on it. {{note}}" style="width: 100%; aspect-ratio: 1040 / 600; display: block; border-radius: 6px; border: 8px solid #B9A9D9; box-sizing: border-box; background: #FBF8FF"></canvas>
+            <div style="margin-top: 12px; padding: 10px 14px; background: #3A6B2E; border: 4px solid #1B2A12; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 17px; line-height: 1.35; color: #D9FFB8; white-space: pre; letter-spacing: 0.06em" aria-live="polite" aria-label="LCD screen">{{lcd1}}
+{{lcd2}}</div>
+            <div style="margin-top: 8px; font-size: 12px; line-height: 1.6; color: #8E7EB8">{{note}}</div>
+          </div>
+          <div style="flex: 0 0 172px; padding: 16px 12px; background: #15121F; border-radius: 26px; display: grid; grid-template-columns: repeat(3, 44px); gap: 10px; justify-content: center" aria-label="Remote control">
+            <button type="button" class="rk" onClick="{{k1}}">1</button>
+            <button type="button" class="rk" onClick="{{k2}}">2</button>
+            <button type="button" class="rk" onClick="{{k3}}">3</button>
+            <button type="button" class="rk" onClick="{{k4}}">4</button>
+            <span></span>
+            <button type="button" class="rk" onClick="{{kHash}}" aria-label="Hash, stop">#</button>
+            <span></span>
+            <button type="button" class="rk ar" onClick="{{kUp}}" aria-label="Up">▲</button>
+            <span></span>
+            <button type="button" class="rk ar" onClick="{{kLeft}}" aria-label="Left">◀</button>
+            <button type="button" class="rk ok" onClick="{{kOk}}">OK</button>
+            <button type="button" class="rk ar" onClick="{{kRight}}" aria-label="Right">▶</button>
+            <span></span>
+            <button type="button" class="rk ar" onClick="{{kDown}}" aria-label="Down">▼</button>
+            <span></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="bb-how" style="margin-top: 72px">
+        <h2 class="h2">How it works</h2>
+        <p class="p">The IR remote talks to an Arduino Uno, which runs everything as a finite-state machine and shows menus on the LCD. Because it times everything with millis() instead of delay(), the remote keeps working mid-task and # can always cancel. An L293D chip drives the two geared motors on either side, and two servos turn rack and pinion gears that lower the eraser or the marker.</p>
+        <table class="tb" aria-label="BoardBot's modes">
+          <tr><th scope="col">Button</th><th scope="col">Mode</th><th scope="col">What it does</th></tr>
+          <tr><td>1</td><td style="color: #FFFFFF; white-space: nowrap">Erase</td><td>Wipes the whole board in an S-pattern: across, turn, step down, turn back.</td></tr>
+          <tr><td>2</td><td style="color: #FFFFFF; white-space: nowrap">Calibrate</td><td>Times the board’s width, height and a 90° turn, so movements line up.</td></tr>
+          <tr><td>3</td><td style="color: #FFFFFF; white-space: nowrap">Manual</td><td>Drive with the arrows and toggle the eraser or marker, to test and fix things.</td></tr>
+          <tr><td>4</td><td style="color: #FFFFFF; white-space: nowrap">Draw</td><td>Draws graph axes, or a table with the rows and columns you set.</td></tr>
+          <tr><td>#</td><td style="color: #FFFFFF; white-space: nowrap">Cancel</td><td>Stops whatever it’s doing and goes back to the menu.</td></tr>
+        </table>
+      </section>
+
+      <section id="bb-design" style="margin-top: 72px">
+        <h2 class="h2">Designing it</h2>
+        <p class="p">I did most of the design and 3D modelling, custom-modelling the whole casing in FreeCAD. So many parts were finicky that it took careful planning and measuring, and even then the printer’s tolerances meant a perfect measurement could print slightly off.</p>
+        <div style="margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px">
+          <figure style="margin: 0"><img class="img" src="/assets/boardbot-body.jpg" alt="FreeCAD body prototypes" style="aspect-ratio: 16 / 10; object-fit: cover"><figcaption class="cap"><strong style="color: #F6AACD">Body.</strong> Grew a little each time, with thinner walls, bigger servo slots and new magnet pockets.</figcaption></figure>
+          <figure style="margin: 0"><img class="img" src="/assets/boardbot-lid.jpg" alt="FreeCAD lid prototypes" style="aspect-ratio: 16 / 10; object-fit: cover"><figcaption class="cap"><strong style="color: #F6AACD">Lid.</strong> Holds the LCD and IR receiver. The last version made room for the LCD’s pins.</figcaption></figure>
+          <figure style="margin: 0"><img class="img" src="/assets/boardbot-rack.jpg" alt="Four FreeCAD rack prototypes" style="aspect-ratio: 16 / 10; object-fit: cover"><figcaption class="cap"><strong style="color: #F6AACD">Racks.</strong> Four versions, all 20° pressure angle and 0.75 mm module. The final one is four times as thick.</figcaption></figure>
+          <figure style="margin: 0"><img class="img" src="/assets/boardbot-pinion.jpg" alt="FreeCAD pinion gear prototypes" style="aspect-ratio: 16 / 10; object-fit: cover"><figcaption class="cap"><strong style="color: #F6AACD">Pinions.</strong> The final gear’s servo pocket was 0.5 mm too small, so I adjusted it.</figcaption></figure>
+        </div>
+      </section>
+
+      <section id="bb-motors" style="margin-top: 72px">
+        <h2 class="h2">The motor problem</h2>
+        <p class="p">Driving up a vertical whiteboard was one of the trickiest parts. We tried three setups before one worked.</p>
+        <table class="tb" aria-label="Motors we tried">
+          <tr><th scope="col">Try</th><th scope="col">Setup</th><th scope="col">What happened</th></tr>
+          <tr><td>1</td><td style="color: #FFFFFF">DC motor</td><td>Not enough power. It slipped under the robot’s weight.</td></tr>
+          <tr><td>2</td><td style="color: #FFFFFF">Stepper motor</td><td>Held in place without slipping, but didn’t have the torque to climb.</td></tr>
+          <tr><td>3</td><td style="color: #7CF2B0">Geared DC + magnets</td><td>Worked. The magnets use friction to stop slipping and the geared motors have the torque. With 34 pockets we could tune the grip: too strong and it can’t move, too weak and it falls off.</td></tr>
+        </table>
+      </section>
+
+      <section id="bb-circuit" style="margin-top: 72px">
+        <h2 class="h2">The circuit</h2>
+        <p class="p">The Arduino has very few pins, so we picked parts carefully. One L293D chip runs both motors, and a compact I2C LCD needs 4 pins instead of 16. A soldered board with an IC socket replaced the breadboard so everything fit inside.</p>
+        <figure style="margin: 24px 0 0"><img class="img" src="/assets/boardbot-pictorial.jpg" alt="Pictorial wiring diagram: Arduino, L293D, motors, servos, LCD, IR receiver, battery and remote" style="aspect-ratio: 1400 / 827; object-fit: contain; background: #FFFFFF"><figcaption class="cap">Pictorial wiring diagram.</figcaption></figure>
+        <figure style="margin: 24px 0 0"><img class="img" src="/assets/boardbot-schematic.jpg" alt="BoardBot's circuit schematic" style="aspect-ratio: 1220 / 956; object-fit: contain; background: #FFFFFF"><figcaption class="cap">Circuit schematic.</figcaption></figure>
+      </section>
+
+      <section id="bb-learned" style="margin-top: 72px">
+        <h2 class="h2">What I learned</h2>
+        <ul style="margin: 16px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.8; color: #E2D8F5">
+          <li>How to use parametric CAD to model parts that actually fit, and how to plan for 3D-printer tolerances across 15 prototypes.</li>
+          <li>To break a big project into smaller problems: a stiff frame, staying on the board, the right motors, the pen and eraser mechanism, and the controls.</li>
+          <li>That robots need to know where they are. Timing the motors made the turns drift, so we added calibration, and graph mode turned out more reliable than tables. Next time I’d add a gyroscope and accelerometer.</li>
+          <li>How useful soldering is for a small, custom circuit that doesn’t come loose.</li>
+        </ul>
+      </section>
+
+      <footer style="margin-top: 80px; padding-top: 22px; border-top: 1px solid rgba(201,166,240,0.25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 12px; color: #8E7EB8">
+        <a href="/" style="font-family: 'Silkscreen', monospace; text-decoration: none">← all builds</a>
+        <span>Built with Eason Huang, who did most of the coding and circuitry.</span>
+      </footer>
+    </article>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { mode: 'idle', rows: 2, cols: 3, msg: null, busy: false };
+    this.bot = { x: 60, y: 255, a: 0, pen: false, er: false };
+    this.plan = []; this.raf = null; this.last = 0;
+    this.cal = { X: 14000, Y: 9000, T: 2700 }; this.drive = null;
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); cancelAnimationFrame(this.bRaf); clearTimeout(this.tm); }
+  reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  setup(el) {
+    this.cv = el; if (!el) return;
+    this.ink = document.createElement('canvas'); this.ink.width = 520; this.ink.height = 300;
+    const g = this.ink.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = '#2E4FB8'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(80, 40); g.lineTo(80, 200); g.lineTo(300, 200); g.stroke();
+    g.strokeStyle = '#C2304A'; g.beginPath(); g.moveTo(90, 185); g.bezierCurveTo(150, 170, 190, 90, 290, 60); g.stroke();
+    g.strokeStyle = '#2A1B4D'; g.lineWidth = 2.5;
+    [[340, 60, 120], [340, 90, 90], [340, 120, 130], [340, 150, 70]].forEach(r => { g.beginPath(); g.moveTo(r[0], r[1]); for (let x = 0; x <= r[2]; x += 8) g.lineTo(r[0] + x, r[1] + Math.sin(x * 0.45) * 4); g.stroke(); });
+    this.paint();
+  }
+  paint() {
+    if (!this.cv) return;
+    const g = this.cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0);
+    g.fillStyle = '#FBF8FF'; g.fillRect(0, 0, 520, 300);
+    g.drawImage(this.ink, 0, 0);
+    const b = this.bot;
+    if (this.lift) { g.fillStyle = 'rgba(30,20,60,0.16)'; g.beginPath(); g.ellipse(b.x + 8, b.y + 12, 30, 24, 0, 0, Math.PI * 2); g.fill(); }
+    g.save(); g.translate(b.x, b.y); if (this.lift) g.scale(1.12, 1.12); g.rotate(b.a);
+    if (b.er) { g.fillStyle = 'rgba(120,120,140,0.35)'; g.fillRect(-14, -22, 10, 44); }
+    g.fillStyle = '#1D1830'; g.fillRect(-12, -26, 24, 7); g.fillRect(-12, 19, 24, 7);
+    g.fillStyle = '#3D7BE0'; g.strokeStyle = '#1D3F8A'; g.lineWidth = 2; g.beginPath(); g.roundRect(-24, -20, 48, 40, 6); g.fill(); g.stroke();
+    g.fillStyle = '#9EE8D8'; g.strokeStyle = '#123A40'; g.lineWidth = 1.5; g.fillRect(-12, -8, 22, 12); g.strokeRect(-12, -8, 22, 12);
+    g.fillStyle = '#123A40'; g.fillRect(-9, -5, 10, 2); g.fillRect(-9, -1, 14, 2);
+    g.fillStyle = b.pen ? '#1D1830' : '#8FA3C8'; g.beginPath(); g.arc(20, 0, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = b.er ? '#E9E3F5' : '#8FA3C8'; g.fillRect(-23, -10, 5, 20);
+    g.restore();
+    if (this.handPos) {
+      const h = this.handPos;
+      g.save(); g.translate(h.x, h.y); g.rotate(Math.atan2(-70 - h.y, 560 - h.x) + Math.PI / 2);
+      g.fillStyle = '#F2A9C4'; g.fillRect(-15, -150, 30, 124); g.fillStyle = '#E58FB0'; g.fillRect(-15, -150, 5, 124);
+      g.fillStyle = '#FFE3EE'; g.fillRect(-16, -32, 32, 7);
+      g.fillStyle = '#C68A62'; g.strokeStyle = '#7A4A30'; g.lineWidth = 1.5;
+      g.beginPath(); g.roundRect(-19, -26, 38, 32, 12); g.fill(); g.stroke();
+      [-17, -8, 1, 10].forEach((x, i) => { g.beginPath(); g.roundRect(x, 0, 8, i === 0 || i === 3 ? 16 : 20, 4); g.fill(); g.stroke(); });
+      g.beginPath(); g.roundRect(16, -20, 9, 18, 4); g.fill(); g.stroke();
+      g.restore();
+    }
+  }
+  tool(x0, y0, x1, y1) {
+    const b = this.bot, g = this.ink.getContext('2d');
+    if (b.pen) { g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#1D1830'; g.lineWidth = 3; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+    if (b.er) { g.globalCompositeOperation = 'destination-out'; g.lineWidth = 46; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+  }
+  run(steps, done) {
+    cancelAnimationFrame(this.raf); this.plan = steps.slice(); this.done = done; this.setState({ busy: true });
+    if (this.reduced()) { while (this.plan.length) this.step(1e6); this.paint(); this.finish(); return; }
+    this.last = 0;
+    const loop = (ms) => { const dt = this.last ? Math.min(0.05, (ms - this.last) / 1000) : 0; this.last = ms; this.step(dt); this.paint(); if (this.plan.length) this.raf = requestAnimationFrame(loop); else this.finish(); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  finish() { this.setState({ busy: false }); const d = this.done; this.done = null; if (d) d(); }
+  step(dt) {
+    const b = this.bot; let budget = dt;
+    while (budget > 0 && this.plan.length) {
+      const s = this.plan[0];
+      if (s.set) { Object.assign(b, s.set); this.plan.shift(); continue; }
+      if (s.hand) {
+        if (!s.from) s.from = { x: b.x, y: b.y, a: b.a };
+        s.t = (s.t || 0) + budget / 2.2; budget = 0;
+        const k = Math.min(1, s.t), ease = (v) => v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v), F = s.from, T = s.hand, O = { x: 560, y: -70 };
+        let da = T.a - F.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+        if (k < 0.3) { const e = ease(k / 0.3); this.lift = 0; this.handPos = { x: O.x + (F.x - O.x) * e, y: O.y + (F.y - O.y) * e }; }
+        else if (k < 0.75) { const e = ease((k - 0.3) / 0.45); b.x = F.x + (T.x - F.x) * e; b.y = F.y + (T.y - F.y) * e; b.a = F.a + da * e; this.lift = 1; this.handPos = { x: b.x, y: b.y }; }
+        else { const e = ease((k - 0.75) / 0.25); b.x = T.x; b.y = T.y; b.a = F.a + da; this.lift = 0; this.handPos = { x: T.x + (O.x - T.x) * e, y: T.y + (O.y - T.y) * e }; }
+        if (k >= 1) { this.handPos = null; this.lift = 0; this.plan.shift(); }
+        continue;
+      }
+      if (s.turn !== undefined) {
+        let d = s.turn - b.a; const sp = Math.PI * 1.4 * budget;
+        if (Math.abs(d) <= sp) { b.a = s.turn; budget -= Math.abs(d) / (Math.PI * 1.4); this.plan.shift(); }
+        else { b.a += Math.sign(d) * sp; budget = 0; }
+        continue;
+      }
+      const dx = s.x - b.x, dy = s.y - b.y, dist = Math.hypot(dx, dy), sp = 300 * budget;
+      if (dist <= sp) { this.tool(b.x, b.y, s.x, s.y); b.x = s.x; b.y = s.y; budget -= dist / 300; this.plan.shift(); }
+      else { const nx = b.x + dx / dist * sp, ny = b.y + dy / dist * sp; this.tool(b.x, b.y, nx, ny); b.x = nx; b.y = ny; budget = 0; }
+    }
+  }
+  startDrive(kind) {
+    this.drive = { kind, d: 0, a0: this.bot.a };
+    cancelAnimationFrame(this.raf); this.last = 0;
+    const loop = (ms) => {
+      const dt = this.last ? Math.min(0.05, (ms - this.last) / 1000) : 0; this.last = ms;
+      const D = this.drive; if (!D) return;
+      const b = this.bot;
+      if (D.kind === 'T') { b.a += (Math.PI / 2) / 1.6 * dt; D.d = b.a - D.a0; }
+      else {
+        const sp = 115 * dt, nx = Math.max(30, Math.min(490, b.x + Math.cos(b.a) * sp)), ny = Math.max(30, Math.min(270, b.y + Math.sin(b.a) * sp));
+        D.d += Math.hypot(nx - b.x, ny - b.y); b.x = nx; b.y = ny;
+      }
+      this.paint(); this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  endDrive() {
+    const D = this.drive; this.drive = null; cancelAnimationFrame(this.raf); if (!D) return null;
+    if (D.kind === 'X') this.cal.X = Math.max(500, Math.round(D.d / 460 * 14000));
+    if (D.kind === 'Y') this.cal.Y = Math.max(500, Math.round(D.d / 240 * 9000));
+    if (D.kind === 'T') { this.cal.T = Math.max(100, Math.round(D.d / (Math.PI / 2) * 2700)); }
+    return D.kind;
+  }
+  stop() { this.handPos = null; this.lift = 0; this.drive = null; cancelAnimationFrame(this.raf); this.plan = []; this.done = null; Object.assign(this.bot, { pen: false, er: false }); this.paint(); this.setState({ busy: false }); }
+  heading(dx, dy) { return Math.atan2(dy, dx); }
+  path(points, tool) {
+    const st = [{ set: { pen: false, er: false } }], b = { x: this.bot.x, y: this.bot.y, a: this.bot.a };
+    points.forEach((p, i) => {
+      const a = this.heading(p[0] - b.x, p[1] - b.y);
+      if (Math.hypot(p[0] - b.x, p[1] - b.y) < 0.5) return;
+      let t = a; while (t - b.a > Math.PI) t -= Math.PI * 2; while (t - b.a < -Math.PI) t += Math.PI * 2;
+      st.push({ set: { pen: false, er: false } }, { turn: t });
+      st.push({ set: { pen: tool === 'pen' && p[2] !== false, er: tool === 'er' && p[2] !== false } }, { x: p[0], y: p[1] });
+      b.x = p[0]; b.y = p[1]; b.a = t;
+    });
+    st.push({ set: { pen: false, er: false } });
+    return st;
+  }
+  banner(el) {
+    cancelAnimationFrame(this.bRaf); this.bn = el; if (!el) return;
+    const g = el.getContext('2d'), CW = 16, CH = 20, W = 95, H = 20;
+    const L = 4, R = 90, T = 3, B = 16;
+    const mk = () => {
+      const ink = {};
+      const set = (x, y, ch, c) => { ink[x + ',' + y] = [ch, c]; };
+      for (let y = 4; y <= 14; y++) set(8, y, '|', '#7FA2FF');
+      for (let x = 8; x <= 40; x++) set(x, 15, '_', '#7FA2FF');
+      for (let x = 10; x <= 39; x++) { const k = (x - 10) / 29; set(x, Math.round(14 - 9 * (k * k * (3 - 2 * k))), '*', '#FF7A93'); }
+      [[5, 28], [7, 20], [9, 32], [11, 14], [13, 24]].forEach(r => { for (let x = 50; x < 50 + r[1]; x++) set(x, r[0], x % 5 === 4 ? ' ' : '~', '#C9A6F0'); });
+      return ink;
+    };
+    let ink = mk(), t0 = 0;
+    const rows = [T + 1, T + 4, T + 7, T + 10], sp = 26, span = R - L - 7;
+    const legs = rows.length * span + (rows.length - 1) * 3;
+    const loop = (ms) => {
+      if (!this.bn) return;
+      if (!t0) t0 = ms; let t = (ms - t0) / 1000;
+      const dur = legs / sp;
+      if (t > dur + 2.2) { ink = mk(); t0 = ms; t = 0; }
+      let d = Math.min(legs, t * sp), bx = L + 1, by = rows[0], dir = 1;
+      for (let i = 0; i < rows.length; i++) {
+        const left = i % 2 === 1;
+        if (d <= span) { bx = left ? L + 1 + span - d : L + 1 + d; by = rows[i]; dir = left ? -1 : 1; break; }
+        d -= span; bx = left ? L + 1 : L + 1 + span;
+        if (i < rows.length - 1) { if (d <= 3) { by = rows[i] + (rows[i + 1] - rows[i]) * d / 3; dir = left ? -1 : 1; break; } d -= 3; }
+        by = rows[i + 1];
+      }
+      const rx = Math.round(bx), ry = Math.round(by);
+      for (let x = rx - 1; x <= rx + 6; x++) for (let y = ry - 1; y <= ry + 3; y++) delete ink[x + ',' + y];
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+      g.clearRect(0, 0, 1520, 400);
+      g.font = '700 17px JetBrains Mono, monospace'; g.textBaseline = 'top';
+      const put = (x, y, ch, c) => { g.fillStyle = c; g.fillText(ch, x * CW + 2, y * CH); };
+      for (let x = L - 1; x <= R + 1; x++) { put(x, T - 1, '=', '#B9A9D9'); put(x, B + 1, '=', '#B9A9D9'); }
+      for (let y = T; y <= B; y++) { put(L - 1, y, '|', '#B9A9D9'); put(R + 1, y, '|', '#B9A9D9'); }
+      for (let x = L; x <= R; x++) for (let y = T; y <= B; y++) put(x, y, '.', 'rgba(201,166,240,0.22)');
+      for (const k in ink) { const [x, y] = k.split(',').map(Number); put(x, y, ink[k][0], ink[k][1]); }
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) {
+        let ch = '@', c = '#5C93FF';
+        if ((j === 0 || j === 2) && (i === 1 || i === 4)) { ch = 'O'; c = '#E2D8F5'; }
+        if (j === 1 && i >= 2 && i <= 3) { ch = '='; c = '#9EE8D8'; }
+        if (j === 1 && (dir > 0 ? i === 5 : i === 0)) { ch = dir > 0 ? '>' : '<'; c = '#FFFFFF'; }
+        put(rx + i, ry + j, ch, c);
+      }
+      g.save(); g.filter = 'blur(6px)'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(el, 0, 0); g.filter = 'blur(2px)'; g.globalAlpha = 0.25; g.drawImage(el, 0, 0); g.restore();
+      this.bRaf = requestAnimationFrame(loop);
+    };
+    this.bRaf = requestAnimationFrame(loop);
+  }
+  renderVals() {
+    if (!this._bn) this._bn = (el) => this.banner(el);
+    if (!this._ref) this._ref = (el) => this.setup(el);
+    const S = this.state, m = S.mode;
+    const clamp = (n) => Math.max(1, Math.min(6, n));
+    const go = (o) => { clearTimeout(this.tm); this.setState(Object.assign({ msg: null }, o)); };
+    const toIdle = () => go({ mode: 'idle' });
+    const erase = () => {
+      go({ mode: 'erasing' });
+      const W = Math.max(40, Math.min(460, this.cal.X / 14000 * 460)), Hh = Math.max(0, Math.min(240, this.cal.Y / 9000 * 240));
+      const xl = 490 - W, yb = 30 + Hh, pts = []; let left = true;
+      for (let y = 30; y <= yb + 0.1; y += 40) { pts.push([left ? xl : 490, y]); if (y + 40 <= yb + 0.1) pts.push([left ? xl : 490, y + 40]); left = !left; }
+      this.run(placeTR(Math.PI).concat(this.path.call({ bot: { x: 490, y: 30, a: Math.PI }, heading: this.heading }, pts, 'er')), () => { go({ mode: 'cleaned' }); this.tm = setTimeout(toIdle, 1600); });
+    };
+    const graph = () => { go({ mode: 'drawing' }); this.run(this.path([[70, 40, false], [70, 250], [470, 250]], 'pen'), () => go({ mode: 'idle' })); };
+    const table = () => {
+      go({ mode: 'drawing' });
+      const R = S.rows, C = S.cols, x0 = 60, x1 = 460, y0 = 50, y1 = 250, pts = [[x0, y0, false]]; let right = true;
+      for (let i = 0; i <= R; i++) { const y = y0 + i * (y1 - y0) / R; pts.push([right ? x0 : x1, y, false], [right ? x1 : x0, y]); right = !right; }
+      let down = false;
+      for (let j = 0; j <= C; j++) { const x = (right ? x0 : x1) + (right ? 1 : -1) * j * (x1 - x0) / C; pts.push([x, down ? y0 : y1, false], [x, down ? y1 : y0]); down = !down; }
+      this.run(this.path(pts, 'pen'), () => go({ mode: 'idle' }));
+    };
+    const nudge = (dx, dy) => { const b = this.bot; this.run(this.path([[Math.max(30, Math.min(490, b.x + dx)), Math.max(30, Math.min(270, b.y + dy)), false]], 'pen'), null); };
+    const placeTR = (a) => { const b = this.bot; return (Math.hypot(b.x - 490, b.y - 30) < 1 && Math.abs(b.a - a) < 0.01) ? [] : [{ set: { pen: false, er: false } }, { hand: { x: 490, y: 30, a } }]; };
+    const calib = (mode, kind) => {
+      go({ mode, ready: false });
+      const done = () => { this.setState({ ready: true }); this.startDrive(kind); };
+      if (kind === 'X') this.run(placeTR(Math.PI), done);
+      else if (kind === 'Y') this.run(placeTR(Math.PI / 2), done);
+      else done();
+    };
+    const press = (k) => {
+      if (k === '#') { this.stop(); toIdle(); return; }
+      if (S.busy) return;
+      if (m === 'idle') { if (k === '1') erase(); if (k === '2') go({ mode: 'calib' }); if (k === '3') go({ mode: 'manual' }); if (k === '4') go({ mode: 'drawSel' }); return; }
+      if (m === 'calib') { if (k === '1') calib('calibW', 'X'); if (k === '2') calib('calibH', 'Y'); if (k === '3') calib('calibT', 'T'); return; }
+      if ((m === 'calibW' || m === 'calibH' || m === 'calibT') && k === 'OK' && this.drive) {
+        const kind = this.endDrive();
+        const msg = kind === 'X' ? ['Width Saved:', String(this.cal.X)] : kind === 'Y' ? ['Height Saved:', String(this.cal.Y)] : ['Turn Time:', String(this.cal.T)];
+        go({ mode: 'calib', msg, savedKind: kind }); this.tm = setTimeout(() => this.setState({ msg: null }), 2200); return;
+      }
+      if (m === 'manual') { if (k === 'UP') nudge(0, -40); if (k === 'DOWN') nudge(0, 40); if (k === 'LEFT') nudge(-60, 0); if (k === 'RIGHT') nudge(60, 0); return; }
+      if (m === 'drawSel') { if (k === '1') graph(); if (k === '2') go({ mode: 'rows' }); return; }
+      if (m === 'rows') { if (k === 'UP') go({ rows: clamp(S.rows + 1) }); if (k === 'DOWN') go({ rows: clamp(S.rows - 1) }); if (k === 'OK') go({ mode: 'cols' }); return; }
+      if (m === 'cols') { if (k === 'UP') go({ cols: clamp(S.cols + 1) }); if (k === 'DOWN') go({ cols: clamp(S.cols - 1) }); if (k === 'OK') table(); return; }
+    };
+    const L = {
+      idle: ['1-Erase 2-Calib', '3-Manual 4-Draw'], erasing: ['Erasing', ''], cleaned: ['Cleaning Done!', ''],
+      calib: ['Calib: 1-Width', '2-Height 3-Turn'], calibW: ['Calib Width...', 'Press OK to stop'], calibH: ['Calib Height...', 'OK to stop'], calibT: ['Calib Turn...', 'OK to stop'],
+      manual: ['Manual Mode', ''], drawSel: ['1-Graph', '2-Table'], rows: ['Set Rows: ' + S.rows, 'UP/DWN then OK'], cols: ['Set Cols: ' + S.cols, 'UP/DWN then OK'], drawing: ['Drawing...', '']
+    };
+    const notes = {
+      idle: 'Main menu. Press 1 to erase the old notes, or 4 to draw.', erasing: 'Eraser down, driving the S-pattern: across, turn, step down, turn back.', cleaned: 'Board clean.',
+      calib: S.msg ? 'Saved. Now press # and then 1: BoardBot will only erase as far as you calibrated.' : 'Pick 1 for width, 2 for height or 3 for a 90° turn.', calibW: S.ready ? 'Driving left from the top-right corner. Press OK where you want the erase area to end: halfway, or at the far edge.' : 'Placing BoardBot in the top-right corner…', calibH: S.ready ? 'Driving down from the top-right corner. Press OK where you want the erase area to end.' : 'Placing BoardBot in the top-right corner…', calibT: 'BoardBot is turning. Press OK when it has turned exactly 90°.',
+      manual: 'Drive BoardBot with the arrow keys. Press # to go back.', drawSel: '1 draws graph axes, 2 draws a table.', rows: 'Use ▲ ▼ to set the rows, then OK.', cols: 'Use ▲ ▼ to set the columns, then OK.',
+      drawing: 'Marker down. On the real board, small turning drift made tables wobbly, so graphs were the reliable mode.'
+    };
+    const lcd = S.msg || L[m] || L.idle;
+    return {
+      cvRef: this._ref, bnRef: this._bn, lcd1: (lcd[0] + '                ').slice(0, 16), lcd2: (lcd[1] + '                ').slice(0, 16), note: notes[m] || '',
+      k1: () => press('1'), k2: () => press('2'), k3: () => press('3'), k4: () => press('4'), kHash: () => press('#'), kOk: () => press('OK'),
+      kUp: () => press('UP'), kDown: () => press('DOWN'), kLeft: () => press('LEFT'), kRight: () => press('RIGHT')
+    };
+  }
+}
+
+mountDC(document.getElementById('app'), Component);
+</script>
+</body>
+</html>
