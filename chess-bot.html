@@ -23,7 +23,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <h1 style="margin: 16px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Chess Bot</h1>
     <p style="margin: 14px 0 0; max-width: 560px; font-size: 15px; line-height: 1.8; color: #F6D8E2">I’m building this one right now. Stay tuned!</p>
 
-    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A glowing 3D chessboard, slowly turning, where a queen glides across the board." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
+    <canvas ref="{{cvRef}}" width="1672" height="572" role="img" aria-label="A hand swoops in with a queen and knocks over the king, drawn in glowing letters, on a loop." style="margin-top: 40px; width: 100%; aspect-ratio: 1672 / 572; display: block"></canvas>
     <div style="margin-top: 10px; font-size: 12px; color: #8E7EB8; text-align: center">Next move: building it. Your turn to wait.</div>
 
     <p style="margin: 44px 0 0; font-size: 14px; line-height: 1.8; color: #E2D8F5">Want to hear when it’s done? <a href="/#hello">Say hello</a> and I’ll let you know.</p>
@@ -34,51 +34,79 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 class Component extends DCLogic {
   begin() {
     const g = this.cv.getContext('2d');
-    const CW = 14, RH = 17, W = 119, H = 34, AR = 1672 / 572, S = 0.4;
-    const QUEEN = ['  o  ', ' \\|/ ', ' )_( ', ' |_| ', ' |_| ', '/___\\', '(___)'];
-    const PAWN = [' o ', '( )', ')_(', '/_\\'];
-    const pawns = [[-2.5, 1.5], [1.5, 2.5], [-0.5, -2.5], [2.5, -1.5]];
-    const route = [[-0.5, 3.5], [2.5, 0.5], [-1.5, -1.5]];
+    const CW = 14, RH = 17, W = 119, H = 34, OW = W * 4, OH = H * 4, SC = OW / 1672;
+    const off = document.createElement('canvas'); off.width = OW; off.height = OH;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    const BOARD = 420;
+    const KING = [[0, 0], [58, 0], [58, -16], [44, -26], [44, -36], [30, -46], [21, -150], [36, -160], [36, -170], [25, -177], [31, -212], [14, -226], [6, -230], [6, -244], [18, -244], [18, -256], [6, -256], [6, -270], [0, -270]];
+    const QUEEN = [[0, 0], [50, 0], [50, -15], [38, -24], [38, -33], [26, -42], [17, -128], [30, -138], [30, -147], [21, -152], [29, -184], [20, -188], [24, -200], [12, -192], [12, -206], [0, -198]];
+    const shape = (pts, x, y, ang, col0, col1) => {
+      o.save(); o.translate(x, y); o.rotate(ang); o.scale(1.35, 1.35);
+      const gr = o.createLinearGradient(-60, 0, 60, 0); gr.addColorStop(0, col0); gr.addColorStop(1, col1); o.fillStyle = gr;
+      o.beginPath(); pts.forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); for (let i = pts.length - 1; i >= 0; i--) o.lineTo(-pts[i][0], pts[i][1]); o.closePath(); o.fill();
+      if (pts === QUEEN) { o.beginPath(); o.arc(0, -210, 8, 0, 7); o.fill(); }
+      o.restore();
+    };
+    const hand = (x, y, ang) => {
+      o.save(); o.translate(x, y); o.rotate(ang);
+      o.fillStyle = '#E58FB0'; o.beginPath(); o.moveTo(60, -120); o.lineTo(420, -470); o.lineTo(520, -380); o.lineTo(130, -40); o.closePath(); o.fill();
+      o.fillStyle = '#F2A9C4'; o.beginPath(); o.moveTo(80, -110); o.lineTo(440, -460); o.lineTo(470, -432); o.lineTo(110, -80); o.closePath(); o.fill();
+      const sk = o.createLinearGradient(-80, -40, 120, -120); sk.addColorStop(0, '#D99A70'); sk.addColorStop(1, '#9C6444'); o.fillStyle = sk;
+      o.beginPath(); o.ellipse(40, -70, 85, 60, -0.6, 0, 7); o.fill();
+      [[-60, -40, 0.25], [-48, -8, 0.45], [-30, 18, 0.7]].forEach(([fx, fy, a]) => { o.save(); o.translate(fx, fy); o.rotate(a); o.beginPath(); o.roundRect(-14, -12, 28, 92, 14); o.fill(); o.restore(); });
+      o.save(); o.translate(-20, -110); o.rotate(-0.9); o.beginPath(); o.roundRect(-12, -10, 24, 90, 12); o.fill(); o.restore();
+      o.restore();
+    };
+    const ease = (a) => a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+    const lerp = (a, b, k) => a + (b - a) * k;
     let lastF = 0;
     const loop = (ts) => {
       if (!this.cv) return;
       if (ts - lastF < 80) { this.raf = requestAnimationFrame(loop); return; } lastF = ts;
-      const t = ts / 1000, th = Math.sin(t * 0.25) * 0.55 + 0.35;
-      const cam = [10.5 * Math.sin(th), 5.4, 10.5 * Math.cos(th)];
-      const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
-      const f = nrm([-cam[0], -cam[1] - 0.9, -cam[2]]);
-      const r = nrm([f[2], 0, -f[0]]).map((x) => -x);
-      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
-      const proj = (P) => { const v = [P[0] - cam[0], P[1] - cam[1], P[2] - cam[2]], z = v[0] * f[0] + v[1] * f[1] + v[2] * f[2]; const x = (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / z / (S * AR), y = (v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) / z / S; return [Math.round((x + 1) / 2 * W), Math.round((1 - y) / 2 * H), z]; };
-      const cells = new Map(); const put = (x, y, ch, col, z) => { if (x < 0 || x >= W || y < 0 || y >= H || ch === ' ') return; const k = x + ',' + y, o = cells.get(k); if (o && o[4] < z) return; cells.set(k, [x, y, ch, col, z]); };
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const px = (x + 0.5) / W * 2 - 1, py = 1 - (y + 0.5) / H * 2;
-        const d = [f[0] + r[0] * px * S * AR + u[0] * py * S, f[1] + r[1] * px * S * AR + u[1] * py * S, f[2] + r[2] * px * S * AR + u[2] * py * S];
-        if (d[1] >= -0.01) { if (Math.sin(x * 12.9 + y * 78.2) * 43758 % 1 > 0.985) put(x, y, Math.sin(t * 1.4 + x) > 0.3 ? '*' : '.', '#4A3F6E', 99); continue; }
-        const tt = -cam[1] / d[1], bx = cam[0] + tt * d[0], bz = cam[2] + tt * d[2];
-        if (Math.abs(bx) > 4.35 || Math.abs(bz) > 4.35) continue;
-        const fade = Math.max(0.4, 1.25 - tt / 18);
-        if (Math.abs(bx) > 4 || Math.abs(bz) > 4) { const c = Math.round(150 * fade); put(x, y, '#', 'rgb(' + c + ',' + Math.round(c * 0.8) + ',' + Math.round(c * 1.4) + ')', tt); continue; }
-        const light = (Math.floor(bx + 4) + Math.floor(bz + 4)) % 2 === 0;
-        const c = light ? [201, 166, 240] : [92, 62, 150];
-        put(x, y, light ? (fade > 0.8 ? '%' : '+') : (fade > 0.8 ? ':' : '.'), 'rgb(' + Math.round(c[0] * fade) + ',' + Math.round(c[1] * fade) + ',' + Math.round(c[2] * fade) + ')', tt);
-      }
-      const sprite = (art, P, col, lift) => {
-        const base = proj([P[0], 0, P[1]]), top = proj([P[0], lift, P[1]]);
-        const h = art.length, w = art[0].length;
-        art.forEach((row, i) => { for (let k = 0; k < w; k++) put(top[0] - Math.floor(w / 2) + k, top[1] - h + 1 + i, row[k], col, top[2] - 0.3); });
-        if (lift > 0.05) { put(base[0] - 1, base[1], '-', '#3A2F5C', base[2] - 0.2); put(base[0], base[1], '=', '#3A2F5C', base[2] - 0.2); put(base[0] + 1, base[1], '-', '#3A2F5C', base[2] - 0.2); }
-      };
-      pawns.forEach((p, i) => sprite(PAWN, p, i % 2 ? '#C9A6F0' : '#FFC9A8', 0));
-      const seg = Math.floor(t / 3.2) % route.length, k = (t % 3.2) / 3.2, a = route[seg], b = route[(seg + 1) % route.length];
-      const e = k < 0.15 ? 0 : k > 0.75 ? 1 : (() => { const q = (k - 0.15) / 0.6; return q * q * (3 - 2 * q); })();
-      const qx = a[0] + (b[0] - a[0]) * e, qz = a[1] + (b[1] - a[1]) * e, lift = Math.sin(e * Math.PI) * 1.4;
-      sprite(QUEEN, [qx, qz], '#FFE7A8', lift);
+      const T = 7, k = (ts / 1000) % T;
+      // queen + hand path
+      let qx, qy, qa;
+      if (k < 1.6) { const e = ease(k / 1.6); qx = lerp(1500, 820, e); qy = lerp(-160, 280, e); qa = lerp(0.9, 0.55, e); }
+      else if (k < 2.0) { const e = ease((k - 1.6) / 0.4); qx = lerp(820, 680, e); qy = lerp(280, 290, e); qa = lerp(0.55, 0.7, e); }
+      else if (k < 3.2) { const e = ease((k - 2.0) / 1.2); qx = lerp(680, 900, e); qy = lerp(290, BOARD, e); qa = lerp(0.7, 0, e); }
+      else { qx = 900; qy = BOARD; qa = 0; }
+      // king tip: pivot left base corner
+      let ka = 0;
+      if (k > 1.85) { const a = Math.min(1, (k - 1.85) / 0.7); ka = -1.48 * a * a; if (a >= 1) ka = -1.48 + Math.sin(Math.min(1, (k - 2.55) / 0.35) * Math.PI) * 0.08; }
+      const fade = k > 6.2 ? Math.max(0, 1 - (k - 6.2) / 0.6) : (k < 0.3 ? k / 0.3 : 1);
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OW, OH);
+      o.setTransform(SC, 0, 0, SC, 0, 0);
+            o.globalAlpha = fade;
+      // king (pivot at left base corner: translate pivot, rotate, then draw offset)
+      o.save(); o.translate(600 - 78, BOARD); o.rotate(ka); shape(KING, 78, 0, 0, '#EBD9FF', '#7A5AB8'); o.restore();
+      // queen held by hand
+      shape(QUEEN, qx, qy, qa, '#FFE2C4', '#C77E5A');
+      let hx = qx, hy = qy, ha = qa;
+      if (k >= 3.2) { const e = ease((k - 3.2) / 1.2); hx = lerp(qx, 1600, e); hy = lerp(qy, -260, e); ha = lerp(0, 0.4, e); }
+      o.save(); o.translate(hx, hy); o.rotate(ha); hand(0, -277, 0); o.restore();
+      o.globalAlpha = 1;
+      o.fillStyle = 'rgba(201,166,240,0.55)'; o.fillRect(0, BOARD, 1672, 6);
+      // reflection
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      const by = Math.round(BOARD * SC) + 2, rh = OH - by;
+      o.save(); o.globalAlpha = 0.28; o.translate(0, by * 2); o.scale(1, -1); o.drawImage(off, 0, by - rh, OW, rh, 0, by - rh, OW, rh); o.restore();
+      const px = o.getImageData(0, 0, OW, OH).data;
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
       g.clearRect(0, 0, 1672, 572);
       g.font = '700 16px JetBrains Mono, monospace'; g.textBaseline = 'top';
-      cells.forEach(([x, y, ch, col]) => { g.fillStyle = col; g.fillText(ch, x * CW + 2, y * RH); });
-      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); bl.width = 418; bl.height = 143; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, 418, 143); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(bl, 0, 0, 1672, 572); g.restore();
+      const ramp = ' .:-=+*#%@';
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let r = 0, gg = 0, b = 0, a = 0;
+        for (let sy = 1; sy < 4; sy += 2) for (let sx = 1; sx < 4; sx += 2) { const i = ((y * 4 + sy) * OW + x * 4 + sx) * 4; const al = px[i + 3] / 255; r += px[i] * al; gg += px[i + 1] * al; b += px[i + 2] * al; a += al; }
+        if (a < 0.08) continue;
+        r /= a; gg /= a; b /= a; a /= 4;
+        const L = Math.min(1, ((0.3 * r + 0.59 * gg + 0.11 * b) / 255) * (0.35 + 0.65 * a) * 1.15);
+        const ch = ramp[Math.max(1, Math.min(ramp.length - 1, Math.floor(L * ramp.length)))];
+        g.fillStyle = 'rgb(' + Math.round(r) + ',' + Math.round(gg) + ',' + Math.round(b) + ')'; g.globalAlpha = Math.min(1, 0.35 + a);
+        g.fillText(ch, x * CW + 2, y * RH);
+      }
+      g.globalAlpha = 1;
+      g.save(); const bl = this._bl || (this._bl = document.createElement('canvas')); bl.width = 418; bl.height = 143; const bc = bl.getContext('2d'); bc.filter = 'blur(1.2px)'; bc.drawImage(this.cv, 0, 0, 418, 143); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(bl, 0, 0, 1672, 572); g.restore();
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
