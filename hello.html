@@ -18,10 +18,11 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.note{transition:none}}
 </style>
 <style>html{background:#120C22}body{margin:0}
-.stage{margin:0 auto}
+.stage{transform-origin:top left}
+body{overflow-x:hidden}
 html,body{background:#120C22}
 @media (max-width:860px){
- .stage{width:100% !important;height:auto !important;overflow:visible !important}
+ .stage{width:100% !important;height:auto !important;overflow:visible !important;transform:none !important;margin:0 !important}
  .stage>canvas{position:relative !important;width:100% !important;height:auto !important}
  .stage>nav{display:none !important}
  .stage>form,.stage>div{position:relative !important;left:auto !important;top:auto !important;width:auto !important;margin:-40px 12px 24px}
@@ -243,6 +244,7 @@ class Component extends DCLogic {
 }
 
 mountDC(document.getElementById('app'), Component);
+(function(){const st=document.querySelector('.stage');const f=()=>{if(innerWidth<=860){st.style.transform='';st.style.marginLeft='';document.body.style.height='';return;}const k=Math.min(1,innerWidth/1280,innerHeight/800);st.style.transform='scale('+k+')';st.style.marginLeft=((innerWidth-1280*k)/2)+'px';document.body.style.height=(800*k)+'px';document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';};addEventListener('resize',f);f();})();
 </script>
 </body>
 </html>

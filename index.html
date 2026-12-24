@@ -20,12 +20,13 @@ a{color:#F6D8E2}a:hover{color:#FFFFFF}
 @media (prefers-reduced-motion: reduce){.blink{animation:none}}
 </style>
 <style>html{background:#120C22}body{margin:0}
-.stage{width:100% !important;height:max(100vh,800px) !important}
+.stage{width:100% !important;height:100vh !important}
+.stage>main{bottom:auto !important;height:auto;transform-origin:top left}
 .stage>canvas{width:100% !important;height:100% !important;object-fit:cover;object-position:62% 50%}
 @media (max-width:860px){
  .stage{height:auto !important;overflow:visible !important}
  .stage>canvas{position:relative !important;height:auto !important;aspect-ratio:16/10;object-fit:cover}
- .stage>main{position:relative !important;left:auto !important;top:auto !important;bottom:auto !important;width:auto !important;margin:-60px 12px 24px}
+ .stage>main{position:relative !important;left:auto !important;top:auto !important;bottom:auto !important;width:auto !important;height:auto !important;transform:none !important;margin:-60px 12px 24px}
  .stage>main h1{font-size:42px !important;white-space:normal !important}
  .stage>main a.row{flex-wrap:wrap}
 }</style>
@@ -171,6 +172,7 @@ class Component extends DCLogic {
 }
 
 mountDC(document.getElementById('app'), Component);
+(function(){const m=document.querySelector('.stage>main');const f=()=>{if(innerWidth<=860){m.style.transform='';return;}const k=Math.min(1,(innerHeight-44)/m.offsetHeight,(innerWidth-80)/600);m.style.transform='scale('+k+')';};addEventListener('resize',f);f();document.fonts&&document.fonts.ready.then(f);})();
 </script>
 </body>
 </html>
