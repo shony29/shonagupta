@@ -142,7 +142,7 @@ class Component extends DCLogic {
     this.raf = requestAnimationFrame(loop);
   }
   draw(t) {
-    const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || 1280, chh = cv.clientHeight || 800, sk = Math.max(cw / 1280, chh / 800), sw = 1280 * sk, sh = 800 * sk, ox = (cw - sw) * 0.5, oy = (chh - sh) * 0.5, C = Math.max(6, Math.round(8 * sk));
+    const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || 1280, chh = cv.clientHeight || 800, sk = Math.max(cw / 1280, chh / 800), sw = 1280 * sk, sh = 800 * sk, ox = (cw - sw) * 0.5, oy = (chh - sh) * 0.35, C = Math.max(6, Math.round(8 * sk));
     const pw = Math.round(cw * dpr), phh = Math.round(chh * dpr);
     if (cv.width !== pw || cv.height !== phh) { cv.width = pw; cv.height = phh; this.prev = null; }
     const g = cv.getContext('2d'), W = Math.ceil(cw / C), H = Math.ceil(chh / C), AR = 1.6;
@@ -159,7 +159,7 @@ class Component extends DCLogic {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
     const petals = {}, starMap = {}, lineMap = {};
-    const STARS = { alkaid: [0.512, 0.12], mizar: [0.548, 0.098], alioth: [0.578, 0.106], megrez: [0.608, 0.124], phecda: [0.614, 0.172], merak: [0.655, 0.186], dubhe: [0.658, 0.12], polaris: [0.705, 0.025], vega: [0.525, 0.3], deneb: [0.625, 0.27], altair: [0.575, 0.405] };
+    const STARS = { alkaid: [0.505, 0.18], mizar: [0.536, 0.161], alioth: [0.561, 0.168], megrez: [0.587, 0.183], phecda: [0.592, 0.224], merak: [0.627, 0.236], dubhe: [0.629, 0.18], polaris: [0.633, 0.1], vega: [0.52, 0.3], deneb: [0.615, 0.29], altair: [0.565, 0.41] };
     Object.keys(STARS).forEach((n, k) => { starMap[cx(STARS[n][0]) + ',' + cy(STARS[n][1])] = { k: k * 1.7, big: n === 'polaris' || n === 'vega' }; });
     for (let i = 0; i < 16; i++) {
       const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
