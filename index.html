@@ -158,7 +158,13 @@ class Component extends DCLogic {
     const atlas = this.atlas, amap = this.atlasMap, AS = this.atlasS, actx = atlas.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.font = '700 ' + (C * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
-    const petals = {};
+    const petals = {}, starMap = {}, lineMap = {};
+    const STARS = { alkaid: [0.515, 0.15], mizar: [0.541, 0.134], alioth: [0.563, 0.14], megrez: [0.585, 0.153], phecda: [0.589, 0.188], merak: [0.619, 0.198], dubhe: [0.621, 0.15], polaris: [0.628, 0.045], vega: [0.53, 0.235], deneb: [0.582, 0.25], altair: [0.548, 0.315] };
+    Object.keys(STARS).forEach((n, k) => { starMap[cx(STARS[n][0]) + ',' + cy(STARS[n][1])] = { k: k * 1.7, big: n === 'polaris' || n === 'vega' }; });
+    [['alkaid', 'mizar'], ['mizar', 'alioth'], ['alioth', 'megrez'], ['megrez', 'phecda'], ['phecda', 'merak'], ['merak', 'dubhe'], ['dubhe', 'megrez'], ['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']].forEach(([a, b]) => {
+      const x0 = cx(STARS[a][0]), y0 = cy(STARS[a][1]), x1 = cx(STARS[b][0]), y1 = cy(STARS[b][1]), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let j = 2; j < n - 1; j++) lineMap[Math.round(x0 + (x1 - x0) * j / n) + ',' + Math.round(y0 + (y1 - y0) * j / n)] = 1;
+    });
     for (let i = 0; i < 16; i++) {
       const px = ((i * 0.137 + t * 0.018 * (1 + (i % 3))) % 1) * 0.5 + 0.55, py = ((i * 0.29 + t * 0.035 * (1 + (i % 2))) % 1) * 0.75 + 0.15;
       petals[cx(px) + ',' + cy(py)] = i % 2 ? '•' : '*';
@@ -231,7 +237,9 @@ class Component extends DCLogic {
         else if (v > hill) { c = mix([84, 52, 128], [150, 92, 160], (v - hill) / 0.07 * 0.4); }
         else {
           c = sky(v); const glow = Math.max(0, 1 - d / 0.32); c = mix(c, [255, 214, 170], glow * glow * 0.6);
-          if (v < 0.42 && h > 0.982) { const b = 0.55 + 0.45 * Math.sin(t * 2 + h * 90); c = mix(c, [255, 245, 255], b); ch = b > 0.8 ? '*' : '+'; }
+          const st = starMap[okey];
+          if (st) { const b = st.big ? 0.85 + 0.15 * Math.sin(t * 1.6 + st.k) : 0.7 + 0.3 * Math.sin(t * 2 + st.k); c = mix(c, [255, 250, 240], b); ch = st.big ? '@' : '*'; }
+          else if (lineMap[okey]) { c = mix(c, [226, 210, 255], 0.5); ch = '.'; }
         }
       } else {
         const k = (v - HZ) / (1 - HZ), mv = HZ - (v - HZ) * 0.9;
@@ -259,7 +267,7 @@ class Component extends DCLogic {
         let col = 'rgb(' + (r & 248) + ',' + (gg & 248) + ',' + (b & 248) + ')';
         const pk = petals[x + ',' + y]; if (pk) { ch = pk; col = '#F6AACD'; }
         const key = ch + col;
-        if (!over && !inLeaf && v < HZ - 0.01 && !(v > 0.29 && v < 0.71 && u > 0.64 && u < 0.84) && !(v < 0.43 && h > 0.97)) stat[i] = key;
+        if (!over && !inLeaf && v < HZ - 0.01 && !(v > 0.29 && v < 0.71 && u > 0.64 && u < 0.84) && !starMap[okey]) stat[i] = key;
         else if (!over && bush) stat[i] = key;
         if (prev[i] !== key) { prev[i] = key;
           let slot = amap.get(key);
