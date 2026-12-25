@@ -21,6 +21,8 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
  .sq>.card{position:relative !important;left:auto !important;top:auto !important;width:auto !important;max-width:640px;margin:-28px max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  .sq>.card h1{font-size:44px !important}
 }
+.sq-top img{height:auto !important;aspect-ratio:3/4}
+@media (max-width:420px){.sq .sq-top{gap:14px !important}.sq-top img{width:122px !important}}
 @media (min-width:664px) and (max-width:860px){.sq>.card{margin-left:auto !important;margin-right:auto !important}}
 </style>
 <script src="/dc-lite.js"></script>
@@ -28,17 +30,25 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 <body>
 <div id="app">
 <div class="sq" style="width: 100%; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
-  <canvas class="scene" ref="{{cvRef}}" width="1280" height="800" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona walks into a little photobooth, the flash goes off three times, and she walks back out." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+  <canvas class="scene" ref="{{cvRef}}" width="1280" height="800" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona walks up to her photobooth, it counts down and flashes three times, a photo strip slides out, and she takes it home." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
   <canvas class="glow" ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
 
-  <main class="card" style="position: absolute; left: 40px; top: 40px; width: 460px; box-sizing: border-box; padding: 24px 28px 26px; background: rgba(18,12,34,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
+  <main class="card" style="position: absolute; left: 32px; top: 24px; width: 540px; max-height: calc(100% - 48px); overflow: auto; box-sizing: border-box; padding: 16px 26px 20px; background: rgba(18,12,34,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
     <a href="/" style="display: inline-block; padding: 6px 0; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
-    <h1 style="margin: 8px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 52px; line-height: 1; color: #FFFFFF">Side quests</h1>
-    <p style="margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: #F3E6FF">Small projects I’ve built along the way.</p>
+    <h1 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: #FFFFFF">Side quests</h1>
+    <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #F3E6FF">Small projects I’ve built along the way.</p>
     <sc-for list="{{quests}}" as="q" hint-placeholder-count="1">
-      <section style="margin-top: 20px; padding-top: 18px; border-top: 3px dashed #5A3CC8">
-        <h2 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 500; font-size: 28px; line-height: 1.1; color: #FFFFFF">{{q.name}}</h2>
-        <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #E2D4F7">{{q.text}}</p>
+      <section style="margin-top: 16px; padding-top: 16px; border-top: 3px dashed #5A3CC8">
+        <div class="sq-top" style="display: flex; gap: 18px; align-items: flex-start">
+          <img src="{{q.img}}" alt="{{q.alt}}" width="720" height="960" style="width: 150px; height: 200px; object-fit: cover; flex: none; border: 3px solid #F6D8E2; box-sizing: border-box">
+          <div style="min-width: 0">
+            <h2 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 500; font-size: 28px; line-height: 1.1; color: #FFFFFF">{{q.name}}</h2>
+            <p style="margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #FFC9A8">{{q.when}}</p>
+            <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #F3E6FF">{{q.text}}</p>
+          </div>
+        </div>
+        <p style="margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: #E2D4F7">{{q.more}}</p>
+        <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: #E2D4F7"><b style="color: #FFFFFF">Inside:</b> {{q.parts}}</p>
       </section>
     </sc-for>
   </main>
@@ -79,36 +89,43 @@ class Component extends DCLogic {
     const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     const sky = (v) => v < 0.36 ? mix([28, 17, 58], [104, 60, 154], v / 0.36) : mix([104, 60, 154], [226, 128, 172], Math.min(1, (v - 0.36) / 0.14));
     const HZ = 0.5, DT = 59, DB = 63, LAMP = 80, posts = [54, LAMP, 114];
-    // one loop: walk in, three flashes, walk back out
-    const CY = 13, k = t % CY, OUT = 70, IN = 91;
+    // one loop: walk up, 3-2-1, three flashes, strip slides out, she takes it home
+    const CY = 13, k = t % CY, OUT = 62, IN = 84;
     let hx = OUT, walk = false;
-    if (k > 1 && k < 4) { hx = OUT + (IN - OUT) * (k - 1) / 3; walk = true; }
-    else if (k >= 4 && k < 8.6) hx = IN;
-    else if (k >= 8.6 && k < 11.6) { hx = IN - (IN - OUT) * (k - 8.6) / 3; walk = true; }
+    if (k > 0.6 && k < 3.4) { hx = OUT + (IN - OUT) * (k - 0.6) / 2.8; walk = true; }
+    else if (k >= 3.4 && k < 9.6) hx = IN;
+    else if (k >= 9.6 && k < 12.4) { hx = IN - (IN - OUT) * (k - 9.6) / 2.8; walk = true; }
     hx = Math.round(hx);
-    let flash = 0; [5, 6, 7].forEach((f) => { if (k >= f && k < f + 0.4) flash = Math.max(flash, 1 - (k - f) / 0.4); });
-    const strip = k < 7.4 ? 0 : k < 11 ? Math.min(8, Math.floor((k - 7.4) * 8)) : Math.max(0, 8 - Math.floor((k - 11) * 5));
+    let flash = 0; [5.8, 6.6, 7.4].forEach((f) => { if (k >= f && k < f + 0.4) flash = Math.max(flash, 1 - (k - f) / 0.4); });
+    const strip = k < 8 || k >= 9.6 ? 0 : Math.min(6, Math.floor((k - 8) * 6) + 1);
     const ov = {}, put = (x, y, ch, c) => { ov[x + ',' + y] = { ch, c }; };
     const hero = ['.HHH.', 'HSSSH', 'HSSSH', 'HHPHH', '.PPP.', 'PPPPP', '.PPP.'].concat(walk && Math.floor(t * 6) % 2 ? ['.L.L.', 'L...L'] : ['.L.L.', '.L.L.']);
     const hc = { H: [92, 74, 80], S: [214, 146, 108], P: [252, 190, 214], L: [150, 124, 200] };
     hero.forEach((row, y) => row.split('').forEach((q, x) => { if (hc[q]) put(hx + x - 2, DT - 9 + y, q === 'S' ? 'o' : q === 'H' ? '@' : '#', hc[q]); }));
-    // photobooth, in front of her
-    const BX = 86, BT = 39, BW = 20, frame = [246, 196, 216], body = [122, 84, 176];
-    for (let y = BT; y < DT; y++) for (let x = 0; x < BW; x++) {
+    if (k >= 9.6 && k < 12.4) for (let y = 0; y < 3; y++) put(hx - 3, DT - 5 + y, y % 2 ? '=' : '#', [255, 243, 248]);
+    // her photobooth: black case, sun disk and yellow button, ring light, screen, paper slot
+    const BX = 88, BW = 17, BT = DT - 29, edge = [112, 98, 146], dark = [40, 34, 52], side = [30, 25, 40], gold = [255, 200, 60], RX = BX + 8, RY = BT + 7;
+    for (let y = BT; y < DT; y++) for (let x = 0; x < BW + 4; x++) {
       const ry = y - BT, X = BX + x;
-      if (ry === 0 || ry === 4 || x === 0 || x === BW - 1) { put(X, y, ry === 0 || ry === 4 ? '=' : '#', frame); continue; }
-      if (ry < 4) { put(X, y, ':', [70, 44, 110]); continue; }
-      if (x >= 1 && x <= 9) {
-        if (y >= DT - 3) { if (!ov[X + ',' + y]) put(X, y, '.', [60, 42, 90]); continue; }
-        put(X, y, x % 3 === 1 ? '|' : '%', mix(x % 3 === 1 ? [150, 60, 100] : [214, 98, 146], [255, 250, 240], flash * 0.85)); continue;
-      }
-      if (x === 10) { put(X, y, '#', frame); continue; }
-      put(X, y, '%', body);
+      if (ry === 0 || ry === 28) { put(X, y, '=', edge); continue; }
+      if (x === 0 || x === BW - 1 || x === BW + 3) { put(X, y, '|', edge); continue; }
+      if (x >= BW) { put(X, y, ':', side); continue; }
+      const d = Math.hypot(X - RX, y - RY);
+      if (Math.abs(d - 5) < 0.5) { put(X, y, 'o', mix([232, 214, 180], [255, 255, 255], flash)); continue; }
+      put(X, y, ':', d < 5 ? mix(dark, [255, 246, 226], flash * 0.5) : dark);
     }
-    'PHOTOBOOTH'.split('').forEach((q, i) => put(BX + 5 + i, BT + 2, q, [255, 231, 168]));
-    for (let i = 1; i < BW - 1; i++) if (i % 2) put(BX + i, BT + 1, 'o', (i + Math.floor(t * 3)) % 4 < 2 ? [255, 214, 140] : [150, 100, 90]);
-    for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) put(BX + 12 + x, BT + 6 + y, x === 2 && y === 1 ? '@' : '=', mix([90, 190, 200], [255, 255, 255], flash));
-    for (let y = 0; y < strip; y++) for (let x = 0; x < 3; x++) put(BX + 13 + x, BT + 11 + y, y % 2 ? '=' : (x === 1 ? 'o' : '#'), y % 2 ? [120, 100, 150] : [255, 243, 248]);
+    put(RX, RY, '@', [130, 190, 220]);
+    'PHOTOBOOTH'.split('').forEach((q, i) => put(BX + BW + 1, BT + 4 + i * 2, q, gold));
+    const digit = { 3: ['###', '..#', '###', '..#', '###'], 2: ['###', '..#', '###', '#..', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'] };
+    const count = k >= 3.8 && k < 5.6 ? 3 - Math.floor((k - 3.8) / 0.6) : 0, scr = k >= 3.4 && k < 9.6 ? [66, 96, 150] : [44, 50, 84];
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) put(BX + 3 + x, BT + 14 + y, '=', mix(scr, [255, 255, 255], flash * 0.8));
+    if (count) digit[count].forEach((row, y) => row.split('').forEach((q, x) => { if (q === '#') put(BX + 7 + x, BT + 15 + y, '#', [255, 243, 248]); }));
+    for (let x = 0; x < 9; x++) put(BX + 4 + x, BT + 22, '_', edge);
+    for (let y = 0; y < strip; y++) for (let x = 0; x < 5; x++) put(BX + 6 + x, BT + 22 + y, y % 2 ? '=' : (x === 2 ? 'o' : '#'), y % 2 ? [150, 128, 176] : [255, 243, 248]);
+    const lit = k >= 3.4 && k < 3.8;
+    for (let x = 1; x < BW + 2; x++) put(BX + x, BT - 1, x % 3 ? '*' : 'o', gold);
+    for (let x = 4; x < 15; x++) put(BX + x, BT - 2, '#', [58, 50, 72]);
+    [[5, 9], [6, 7], [8, 3]].forEach(([x0, n], j) => { for (let x = 0; x < n; x++) if (!(lit && j === 2)) put(BX + x0 + x, BT - 3 - j, j === 1 && x === 1 ? '*' : '@', lit ? [255, 244, 190] : [255, 214, 74]); });
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const X = x + ox, Y = y + oy, u = X / 128, v = Y / 80, h = hash(X, Y);
       let c, ch = null;
@@ -134,7 +151,7 @@ class Component extends DCLogic {
         else if (rip > 0.93) { c = mix(c, [246, 216, 226], 0.3); ch = '-'; }
       }
       if (lampD < 18 && !o) c = mix(c, [255, 206, 150], 0.6 * Math.pow(1 - lampD / 18, 1.4));
-      if (flash && !o) { const d = Math.hypot(X - 91, Y - 50); if (d < 20) c = mix(c, [255, 250, 240], 0.55 * flash * (1 - d / 20)); }
+      if (flash && !o) { const d = Math.hypot(X - RX, Y - RY); if (d < 20) c = mix(c, [255, 250, 240], 0.55 * flash * (1 - d / 20)); }
       const L = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
       if (!ch) ch = ramp[Math.min(8, Math.floor(Math.pow(L, 0.85) * 9))];
       const gy = (c[0] + c[1] + c[2]) / 3, S = gy > 170 ? 1.25 : 1.55, B = gy > 170 ? 1 : 1.32, warm = c[0] > c[2] ? 1.12 : 1, n = (z) => Math.max(0, Math.min(255, z)) & 240;
@@ -149,7 +166,11 @@ class Component extends DCLogic {
   }
   renderVals() {
     if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; }
-    return { cvRef: this._ref, glRef: this._gl, quests: [{ name: 'Photobooth', text: 'Photos and the full story are on their way.' }] };
+    return { cvRef: this._ref, glRef: this._gl, quests: [{
+      name: 'Photobooth', when: 'Nov – Dec 2026', img: '/assets/photobooth.jpg', alt: 'Model of the photobooth: a tall black case with a big yellow button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side.',
+      text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.',
+      more: 'You can take 1 to 5 photos, change the light and the timer, pick a frame, and print the date or your own words at the bottom. I designed the case in Onshape and wired the parts together.',
+      parts: 'ESP32-S3 camera board, 2.8" touch screen, 24-LED ring light, arcade button and a Bluetooth thermal printer.' }] };
   }
 }
 
