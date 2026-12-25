@@ -105,7 +105,7 @@ class Component extends DCLogic {
     const key = f + ':' + n + ':' + (this.amap ? 1 : 0); if (this.mk === key) return; this.mk = key;
     const g = cv.getContext('2d'), P = 12, o = {}, put = (x, y, ch, c, b) => { o[x + ',' + y] = [x, y, ch, c, b || 0]; };
     g.clearRect(0, 0, 204, 276); g.font = '700 13.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const edge = '#A897E0', dark = '#4A3F6E', gold = '#FFD24A', ring = f ? '#FFFFFF' : '#FFE7B8';
+    const edge = '#FFFFFF', dark = '#A79FBE', gold = '#FF7DB5', ring = f ? '#FFFFFF' : '#FFE7B8';
     for (let y = 5; y <= 22; y++) for (let x = 0; x <= 16; x++) put(x, y, y === 5 || y === 22 ? '=' : x === 0 || x === 12 || x === 16 ? '|' : ':', y === 5 || y === 22 || x === 0 || x === 12 || x === 16 ? edge : dark);
     for (let y = 7; y <= 13; y++) for (let x = 2; x <= 10; x++) { const d = Math.hypot(x - 6, y - 10); if (Math.abs(d - 3) < 0.5) put(x, y, 'o', ring, f ? 14 : 5); else if (d < 3) put(x, y, ':', f ? '#FFE7B8' : dark); }
     put(6, 10, '@', '#9EE8FF', 5);
@@ -114,8 +114,8 @@ class Component extends DCLogic {
     for (let x = 3; x <= 9; x++) put(x, 20, '_', '#F6D8E2');
     'PHOTOBOOTH'.split('').forEach((q, i) => put(14, 8 + i, q, gold, 4));
     for (let x = 1; x <= 15; x++) put(x, 4, x % 3 === 2 ? 'o' : '*', gold, 3);
-    for (let x = 4; x <= 12; x++) put(x, 3, '#', '#6A5C94');
-    [[4, 9, 2], [5, 7, 1], [7, 3, 0]].forEach(([x0, w, y]) => { for (let x = 0; x < w; x++) put(x0 + x, y, y === 1 && x === 1 ? '*' : '@', y === 1 && x === 1 ? '#FFFFFF' : '#FFDC4E', 5); });
+    for (let x = 4; x <= 12; x++) put(x, 3, '#', '#7F72A6');
+    [[4, 9, 2], [5, 7, 1], [7, 3, 0]].forEach(([x0, w, y]) => { for (let x = 0; x < w; x++) put(x0 + x, y, y === 1 && x === 1 ? '*' : '@', y === 1 && x === 1 ? '#FFFFFF' : '#FF7DB5', 5); });
     Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
   }
   // the topping machine: a cup rides the belt under three toppings, one letter per spot
@@ -218,7 +218,7 @@ class Component extends DCLogic {
   renderVals() {
     if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._mi = (el) => { this.mi = el; this.mk = null; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
     const Q = [
-      { name: 'Photobooth', sign: 'Photobooth', lamp: 1, open: true, c: '#FFC9A8', on: '#FFC9A8', off: '#D9B08F', when: 'Nov – Dec 2026', text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.', alt: 'The photobooth drawn in glowing letters: a tall black case with a yellow button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side.' },
+      { name: 'Photobooth', sign: 'Photobooth', lamp: 1, open: true, c: '#FFC9A8', on: '#FFC9A8', off: '#D9B08F', when: 'Nov – Dec 2026', text: 'A little photobooth that sits on a table. Press the big button, smile through the countdown, and your strip prints on thermal paper.', alt: 'The photobooth drawn in glowing letters: a tall white case with a pink button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side.' },
       { name: 'Froyo topping machine', sign: 'Froyo', lamp: 2, open: false, c: '#F6AACD', on: '#F6AACD', off: '#D08FB0', when: 'Coming soon', text: 'A little machine that adds the toppings to your frozen yogurt for you. I’m still working on this one. Stay tuned!', alt: 'A topping machine drawn in glowing letters. A cup of frozen yogurt rides a belt under three toppings, and a small screen says soon.' }
     ];
     this.lamps = Q.map((q) => q.lamp);

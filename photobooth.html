@@ -29,11 +29,12 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 .pb:disabled,.big:disabled{opacity:.45;cursor:default}[hidden]{display:none !important}
 .booth{position:relative;width:260px;margin:0 auto;padding-top:62px}
 .big{position:absolute;left:50%;top:0;width:104px;height:66px;margin-left:-52px;padding:0;border:0;background:none;cursor:pointer;z-index:1}
-.big i{position:absolute;left:10px;right:10px;top:0;height:52px;border-radius:50% 50% 12px 12px/84% 84% 12px 12px;background:radial-gradient(circle at 38% 26%,#FFF3B8 0 9%,#FFD640 34%,#EDB51A 100%);transition:transform .08s}
+.big i{position:absolute;left:10px;right:10px;top:0;height:52px;border-radius:50% 50% 12px 12px/84% 84% 12px 12px;background:radial-gradient(circle at 38% 26%,#FFE6F1 0 9%,#FF7DB5 34%,#E84F93 100%);transition:transform .08s}
 .big b{position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:7px;background:linear-gradient(#33323B,#111015)}
 .big:hover i{filter:brightness(1.08)}.big:active i{transform:translateY(9px)}.big:focus-visible{outline:3px solid #FFC9A8;outline-offset:4px;border-radius:12px}
-.case{position:relative;padding:18px 18px 0;height:404px;box-sizing:border-box;background:linear-gradient(100deg,#25242C,#17161C);border:1px solid #4B4660;border-top:6px solid #FFC10E;border-radius:4px}
-.ringl{--c:255,165,80;--k:.25;width:118px;height:118px;margin:0 auto;border-radius:50%;box-sizing:border-box;border:13px dotted rgba(255,250,238,.96);background:radial-gradient(circle,#05060A 0 5px,#4F6C8A 6px 7px,#1B1A21 8px);box-shadow:0 0 calc(10px + 42px*var(--k)) calc(12px*var(--k)) rgba(var(--c),calc(.35 + .55*var(--k))),inset 0 0 18px rgba(var(--c),calc(.15 + .5*var(--k)));transition:box-shadow .25s}
+.case{position:relative;padding:18px 18px 0;height:404px;box-sizing:border-box;background:linear-gradient(100deg,#FFFFFF,#E6E1EC);border:1px solid #CFC6DD;border-top:6px solid #FF7DB5;border-radius:4px}
+.ringl{--c:255,165,80;--k:.25;width:118px;height:118px;margin:0 auto;border-radius:50%;box-sizing:border-box;border:0;background:radial-gradient(circle,#05060A 0 5px,#4F6C8A 6px 7px,#F3F0F6 8px 43px,#1B1A21 44px);box-shadow:0 0 calc(10px + 42px*var(--k)) calc(12px*var(--k)) rgba(var(--c),calc(.35 + .55*var(--k))),inset 0 0 18px rgba(var(--c),calc(.15 + .5*var(--k)));transition:box-shadow .25s}
+.ringl{position:relative}.ringl::after{content:'';position:absolute;inset:3px;border:9px dotted #FFFAEE;border-radius:50%}
 .scr{display:block;width:100%;aspect-ratio:4/3;margin-top:16px;border:5px solid #08080B;box-sizing:border-box;border-radius:3px;background:#1C1D1C;cursor:pointer}
 .slot{width:172px;height:9px;margin:16px auto 0;border-radius:3px;background:#050507;box-shadow:inset 0 2px 3px #000}
 .strip{position:relative;z-index:2;width:150px;height:0;margin:-5px auto 0;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.45)}
@@ -66,12 +67,12 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
     <article style="flex: 999 1 640px; min-width: 0; max-width: 760px">
       <a href="/side-quests" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to side quests</a>
       <h1 style="margin: 22px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Photobooth</h1>
-      <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A tabletop photobooth with one big yellow button.</p>
+      <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A tabletop photobooth with one big button.</p>
       <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Onshape · ESP32-S3 · Arduino · Nov – Dec 2026</p>
 
       <div data-pb-wrap style="margin-top: 28px">
         <div class="pbm" data-pb-model data-model="/assets/photobooth.glb" data-wires="/assets/photobooth-wires.json" tabindex="0" role="group" aria-label="3D model of the photobooth. Use the arrow keys to turn it and see inside." style="position: relative; width: 100%; height: 560px; overflow: hidden; border-radius: 6px; background: radial-gradient(90% 80% at 50% 45%, #E9DCF8 0%, #BFA6DE 100%); user-select: none; -webkit-user-select: none">
-          <img src="/assets/photobooth-hero.jpg" alt="Model of the photobooth: a tall black case with a yellow button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; pointer-events: none">
+          <img src="/assets/photobooth-hero.jpg" alt="Model of the photobooth: a tall white case with a pink button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in pink letters down the side" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; pointer-events: none">
         </div>
         <div data-pb-status role="status" class="cap" style="min-height: 0"></div>
         <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: #E2D8F5; text-align: center">Hold the photobooth and drag left to turn it and see inside, or right to close it up. Drag up or down to see the top and bottom.</p>
@@ -87,7 +88,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
           <button type="button" class="pb" data-pb-part="screen" aria-pressed="false" data-pb-text="A 2.8&quot; screen, 320 × 240 pixels. It shows the live picture, the countdown, the options and your finished strip.">Touch screen</button>
           <button type="button" class="pb" data-pb-part="esp" aria-pressed="false" data-pb-text="The brain. It runs the camera, screen, light and button, builds the strip, and sends it to the printer.">ESP32-S3</button>
           <button type="button" class="pb" data-pb-part="printer" aria-pressed="false" data-pb-text="A little Bluetooth thermal printer, 384 dots across. It prints with heat, so it never needs ink.">Printer</button>
-          <button type="button" class="pb" data-pb-part="button" aria-pressed="false" data-pb-text="A 60 mm arcade button on a sun-shaped disk. One press starts the countdown, and another prints the strip.">Yellow button</button>
+          <button type="button" class="pb" data-pb-part="button" aria-pressed="false" data-pb-text="A 60 mm arcade button on a sun-shaped disk. One press starts the countdown, and another prints the strip.">Pink button</button>
           <button type="button" class="pb" data-pb-part="batt" aria-pressed="false" data-pb-text="Two AA holders joined in series, with their leads ending in a USB-C plug for the ESP32.">Batteries</button>
           <button type="button" class="pb" data-pb-part="wires" aria-pressed="false" data-pb-text="Each screen and touch pin gets its own jumper wire. All the grounds meet at one joint, because they have to share.">Wiring</button>
         </div>
@@ -95,7 +96,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
       </div>
 
       <section id="pb-overview" style="margin-top: 32px">
-        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> Press the big yellow button, smile through the countdown, and a photo strip prints out on the spot. The camera, light, screen and printer all fit in a case about 20 cm tall, and you don’t need a phone or an app to use it.</p>
+        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> Press the big button, smile through the countdown, and a photo strip prints out on the spot. The camera, light, screen and printer all fit in a case about 20 cm tall, and you don’t need a phone or an app to use it.</p>
         <table class="tb" aria-label="Photobooth at a glance">
           <tr><th scope="col">At a glance</th><th scope="col"></th></tr>
           <tr><td>Size</td><td>100 × 95 × 200 mm, plus the button</td></tr>
@@ -113,11 +114,11 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 
       <section id="pb-try" style="margin-top: 72px">
         <h2 class="h2">Try it</h2>
-        <p class="p">Press the <strong style="color: #FFC9A8">yellow button</strong>, wait for the flashes, then print your strip. My pixel stand-in will pose for you, or you can turn on your own camera.</p>
+        <p class="p">Press the <strong style="color: #FFC9A8">pink button</strong>, wait for the flashes, then print your strip. My pixel stand-in will pose for you, or you can turn on your own camera.</p>
         <div data-pb-try style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 28px 36px; align-items: flex-start">
           <div style="flex: 0 0 260px; margin: 0 auto; min-height: 480px">
             <div class="booth">
-              <button type="button" class="big" data-t-press aria-label="Yellow button: take photos, or print your strip"><i></i><b></b></button>
+              <button type="button" class="big" data-t-press aria-label="Pink button: take photos, or print your strip"><i></i><b></b></button>
               <div class="case">
                 <div class="ringl" data-t-ring aria-hidden="true"></div>
                 <canvas class="scr" data-t-screen width="640" height="480" role="img" aria-label="The photobooth’s screen, showing the live picture"></canvas>
@@ -246,7 +247,7 @@ delay(8);</pre>
           <tr><td>Screen</td><td>CS 41, RESET 1, DC 2, SDI 42, SCK 47, LED 3</td></tr>
           <tr><td>Touch</td><td>CLK 39, CS 48, DIN 40, OUT 46</td></tr>
           <tr><td>Ring light</td><td>Data 14, plus 5V</td></tr>
-          <tr><td>Yellow button</td><td>21</td></tr>
+          <tr><td>Button</td><td>21</td></tr>
           <tr><td>Ground</td><td>Shared by the screen, ring light and button</td></tr>
         </table>
       </section>
