@@ -53,7 +53,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
   </header>
 
   <main class="box" style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: 680px; box-sizing: border-box; padding: 18px 22px; background: rgba(22,15,43,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; gap: 20px" aria-live="polite">
-    <img src="{{r.img}}" alt="{{r.alt}}" width="720" height="960" style="width: 96px; height: 128px; object-fit: cover; flex: none; border: 3px solid #F6D8E2; box-sizing: border-box">
+    <canvas class="mini" ref="{{miRef}}" width="204" height="276" role="img" aria-label="The photobooth drawn in glowing letters: a tall black case with a yellow button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side." style="width: 102px; height: 138px; flex: none; display: block"></canvas>
     <div style="flex: 1; min-width: 0">
       <div style="font-family: 'Silkscreen', monospace; font-size: 12px; color: #FFC9A8">{{r.when}}</div>
       <h2 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #FFFFFF">{{r.name}}</h2>
@@ -88,9 +88,29 @@ class Component extends DCLogic {
       if (go) this.hx = this.mq.matches ? this.tx : this.hx + Math.sign(d) * Math.min(Math.abs(d), 16 * dt);
       const at = this.P.findIndex((q) => Math.abs(q - this.hx) < 7);
       if (go !== this.state.walking || at !== this.state.at) this.setState({ walking: go, at });
-      this.draw(this.mq.matches ? 1 : ms / 1000);
+      this.draw(this.mq.matches ? 1 : ms / 1000); this.mini(this.mq.matches ? 1 : ms / 1000);
     };
     this.raf = requestAnimationFrame(loop);
+  }
+  // the photobooth on the card, one letter per spot
+  mini(t) {
+    const cv = this.mi; if (!cv) return;
+    const k = t % 6, f = [3.6, 4.2, 4.8].some((q) => k >= q && k < q + 0.2) ? 1 : 0, n = k >= 1.8 && k < 3.6 ? 3 - Math.floor((k - 1.8) / 0.6) : 0;
+    const key = f + ':' + n + ':' + (this.amap ? 1 : 0); if (this.mk === key) return; this.mk = key;
+    const g = cv.getContext('2d'), P = 12, o = {}, put = (x, y, ch, c, b) => { o[x + ',' + y] = [x, y, ch, c, b || 0]; };
+    g.clearRect(0, 0, 204, 276); g.font = '700 13.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const edge = '#A897E0', dark = '#4A3F6E', gold = '#FFD24A', ring = f ? '#FFFFFF' : '#FFE7B8';
+    for (let y = 5; y <= 22; y++) for (let x = 0; x <= 16; x++) put(x, y, y === 5 || y === 22 ? '=' : x === 0 || x === 12 || x === 16 ? '|' : ':', y === 5 || y === 22 || x === 0 || x === 12 || x === 16 ? edge : dark);
+    for (let y = 7; y <= 13; y++) for (let x = 2; x <= 10; x++) { const d = Math.hypot(x - 6, y - 10); if (Math.abs(d - 3) < 0.5) put(x, y, 'o', ring, f ? 14 : 5); else if (d < 3) put(x, y, ':', f ? '#FFE7B8' : dark); }
+    put(6, 10, '@', '#9EE8FF', 5);
+    for (let y = 15; y <= 18; y++) for (let x = 2; x <= 10; x++) put(x, y, '=', f ? '#FFFFFF' : '#6C9BFF', f ? 8 : 2);
+    if (n) { put(5, 16, '[', '#FFFFFF', 4); put(6, 16, String(n), '#FFFFFF', 8); put(7, 16, ']', '#FFFFFF', 4); }
+    for (let x = 3; x <= 9; x++) put(x, 20, '_', '#F6D8E2');
+    'PHOTOBOOTH'.split('').forEach((q, i) => put(14, 8 + i, q, gold, 4));
+    for (let x = 1; x <= 15; x++) put(x, 4, x % 3 === 2 ? 'o' : '*', gold, 3);
+    for (let x = 4; x <= 12; x++) put(x, 3, '#', '#6A5C94');
+    [[4, 9, 2], [5, 7, 1], [7, 3, 0]].forEach(([x0, w, y]) => { for (let x = 0; x < w; x++) put(x0 + x, y, y === 1 && x === 1 ? '*' : '@', y === 1 && x === 1 ? '#FFFFFF' : '#FFDC4E', 5); });
+    Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
   }
   stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
   componentWillUnmount() { this.stop(); }
@@ -160,12 +180,11 @@ class Component extends DCLogic {
     if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } const x = this.gl.getContext('2d'); x.filter = 'blur(1.3px)'; x.clearRect(0, 0, gw, gh); x.drawImage(cv, 0, 0, gw, gh); }
   }
   renderVals() {
-    if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
-    const Q = [{ name: 'Photobooth', lamp: 1, when: 'Nov – Dec 2026', img: '/assets/photobooth.jpg', alt: 'Model of the photobooth: a tall black case with a big yellow button on a sun-shaped disk, a ring light, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side.',
-      text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.' }];
+    if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._mi = (el) => { this.mi = el; this.mk = null; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
+    const Q = [{ name: 'Photobooth', lamp: 1, when: 'Nov – Dec 2026', text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.' }];
     const S = this.state, to = (n) => { this.tx = n; };
     return {
-      cvRef: this._ref, glRef: this._gl, scRef: this._sc, r: Q[S.i],
+      cvRef: this._ref, glRef: this._gl, scRef: this._sc, miRef: this._mi, r: Q[S.i],
       stroll: (e) => { const m = this.map; if (!m || !this.cv) return; const b = this.cv.getBoundingClientRect(); to(Math.max(m.ox + 4, Math.min(m.ox + b.width / m.P - 4, Math.round(m.ox + (e.clientX - b.left) / m.P)))); },
       signs: Q.map((q, j) => ({ label: q.name, x: this.P[q.lamp], cur: j === S.i ? 'true' : 'false', bg: S.at === q.lamp ? '#FFC9A8' : '#D9B08F', go: () => { to(this.P[q.lamp] - 4); this.setState({ i: j }); } })),
       status: S.walking ? 'Shona is out for a walk…' : S.at === 1 ? 'at the Photobooth lamp' : S.at >= 0 ? 'this lamp is saved for the next side quest' : 'enjoying the view'
