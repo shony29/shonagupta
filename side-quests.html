@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#FFC9A8}a:hover{color:#FFFFFF}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}section a:hover{background:#FFFFFF !important}
 </style>
 <style>html{background:#120C22}body{margin:0}
 .sq{height:100vh !important;height:100dvh !important;min-height:460px}
@@ -48,7 +48,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
           </div>
         </div>
         <p style="margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: #E2D4F7">{{q.more}}</p>
-        <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.55; color: #E2D4F7"><b style="color: #FFFFFF">Inside:</b> {{q.parts}}</p>
+        <a href="/photobooth" style="display: inline-block; margin-top: 12px; padding: 9px 14px; background: #FFC9A8; color: #120C22; font-family: 'Silkscreen', monospace; font-size: 13px; text-decoration: none">Explore it in 3D →</a>
       </section>
     </sc-for>
   </main>
@@ -169,8 +169,7 @@ class Component extends DCLogic {
     return { cvRef: this._ref, glRef: this._gl, quests: [{
       name: 'Photobooth', when: 'Nov – Dec 2026', img: '/assets/photobooth.jpg', alt: 'Model of the photobooth: a tall black case with a big yellow button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side.',
       text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.',
-      more: 'You can take 1 to 5 photos, change the light and the timer, pick a frame, and print the date or your own words at the bottom. I designed the case in Onshape and wired the parts together.',
-      parts: 'ESP32-S3 camera board, 2.8" touch screen, 24-LED ring light, arcade button and a Bluetooth thermal printer.' }] };
+      more: 'You can take 1 to 5 photos, change the light and the timer, pick a frame, and print the date or your own words at the bottom.' }] };
   }
 }
 
