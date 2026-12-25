@@ -321,14 +321,15 @@ class Component extends DCLogic {
         { name: 'Robotic Gripper', href: '/gripper', tag: '1P13 Project 1 · CAD · Python', when: '2026', c: '#C9A6F0' },
         { name: 'BoardBot', href: '/boardbot', tag: 'Arduino · whiteboard robot', when: '2026', c: '#9EE8FF' },
         { name: 'Navigation App', href: '/navigation-app', tag: 'Coming soon', when: '', c: '#F6AACD' },
-        { name: 'Chess Bot', href: '/chess-bot', tag: 'Coming soon', when: '', c: '#F6AACD' }
+        { name: 'Chess Bot', href: '/chess-bot', tag: 'Coming soon', when: '', c: '#F6AACD' },
+        { name: 'Side quests', href: '/side-quests', tag: 'Small projects', when: '', c: '#FFC9A8' }
       ]
     };
   }
 }
 
 mountDC(document.getElementById('app'), Component);
-(function(){const st=document.querySelector('.stage'),m=st.querySelector('main');const f=()=>{if(innerWidth<=860){st.style.setProperty('--k',1);st.style.minHeight='';return;}const vh=window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight;const k=Math.min(1,(innerWidth-80)/600,Math.max(0.82,(vh-64)/m.offsetHeight));st.style.setProperty('--k',k);st.style.minHeight=Math.ceil(m.offsetHeight*k+64)+'px';};addEventListener('resize',f);if(window.visualViewport)visualViewport.addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,300));f();setTimeout(f,600);document.fonts&&document.fonts.ready.then(f);if(location.hash==='#hello'){const b=document.querySelector('a[href="#hello"]');if(b)b.click();}})();
+(function(){const st=document.querySelector('.stage'),m=st.querySelector('main');const f=()=>{if(innerWidth<=860){st.style.setProperty('--k',1);st.style.minHeight='';return;}const vh=window.visualViewport?Math.min(innerHeight,visualViewport.height):innerHeight;const k=Math.min(1,(innerWidth-80)/600,matchMedia('(pointer:coarse)').matches?Math.max(0.82,(vh-64)/m.offsetHeight):(vh-44)/m.offsetHeight);st.style.setProperty('--k',k);st.style.minHeight=Math.floor(m.offsetHeight*k+(matchMedia('(pointer:coarse)').matches?64:44))+'px';};addEventListener('resize',f);if(window.visualViewport)visualViewport.addEventListener('resize',f);addEventListener('orientationchange',()=>setTimeout(f,300));f();setTimeout(f,600);document.fonts&&document.fonts.ready.then(f);if(location.hash==='#hello'){const b=document.querySelector('a[href="#hello"]');if(b)b.click();}})();
 </script>
 </body>
 </html>
