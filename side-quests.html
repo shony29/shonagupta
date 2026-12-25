@@ -39,7 +39,7 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 <div id="app">
 <div class="sq" style="width: 100%; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
   <div class="scene" ref="{{scRef}}" style="position: absolute; inset: 0; overflow: hidden">
-    <canvas ref="{{cvRef}}" width="1280" height="800" onClick="{{stroll}}" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona stands under a lit lamp with a wooden sign." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+    <canvas ref="{{cvRef}}" width="1280" height="800" onClick="{{stroll}}" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona walks between lamps with wooden signs." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
     <canvas ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
     <sc-for list="{{signs}}" as="s" hint-placeholder-count="1">
       <button type="button" class="sign" onClick="{{s.go}}" aria-label="Walk to {{s.label}}" aria-current="{{s.cur}}" style="position: absolute; left: calc(({{s.x}} + 0.5 - var(--ox, 0)) * var(--p, 10px)); top: calc((41 - var(--oy, 0)) * var(--p, 10px)); transform: translateX(-50%); min-height: 40px; padding: 0 12px; border: 3px solid #2A1B4D; background: {{s.bg}}; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 3px 3px 0 #1A1030">{{s.label}}</button>
@@ -49,18 +49,20 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
   <header class="hd" style="position: absolute; left: 32px; top: 16px; max-width: 250px">
     <a href="/" style="display: inline-block; padding: 6px 0; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
     <h1 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #FFFFFF">Side quests</h1>
-    <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #E2D4F7">Walk the boardwalk. Every lit lamp is a small project.</p>
+    <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #E2D4F7">Walk the boardwalk. Every sign is a small project.</p>
   </header>
 
   <main class="box" style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: 680px; box-sizing: border-box; padding: 18px 22px; background: rgba(22,15,43,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; gap: 20px" aria-live="polite">
-    <canvas class="mini" ref="{{miRef}}" width="204" height="276" role="img" aria-label="The photobooth drawn in glowing letters: a tall black case with a yellow button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side." style="width: 102px; height: 138px; flex: none; display: block"></canvas>
+    <canvas class="mini" ref="{{miRef}}" width="204" height="276" role="img" aria-label="{{r.alt}}" style="width: 102px; height: 138px; flex: none; display: block"></canvas>
     <div style="flex: 1; min-width: 0">
-      <div style="font-family: 'Silkscreen', monospace; font-size: 12px; color: #FFC9A8">{{r.when}}</div>
+      <div style="font-family: 'Silkscreen', monospace; font-size: 12px; color: {{r.c}}">{{r.when}}</div>
       <h2 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #FFFFFF">{{r.name}}</h2>
       <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #F3E6FF">{{r.text}}</p>
+<sc-if value="{{r.open}}">
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px">
         <a class="go" href="/photobooth" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; background: #FFC9A8; color: #120C22; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">See inside and try it →</a>
       </div>
+</sc-if>
     </div>
   </main>
 
@@ -87,8 +89,12 @@ class Component extends DCLogic {
       const d = this.tx - this.hx, go = Math.abs(d) > 0.05;
       if (go) this.hx = this.mq.matches ? this.tx : this.hx + Math.sign(d) * Math.min(Math.abs(d), 16 * dt);
       const at = this.P.findIndex((q) => Math.abs(q - this.hx) < 7);
-      if (go !== this.state.walking || at !== this.state.at) this.setState({ walking: go, at });
-      this.draw(this.mq.matches ? 1 : ms / 1000); this.mini(this.mq.matches ? 1 : ms / 1000);
+      if (go !== this.state.walking || at !== this.state.at) {
+        const n = !go && this.state.walking ? this.lamps.indexOf(at) : -1;   // stopping at a lamp opens its card
+        if (n >= 0) this.lamp = at;
+        this.setState(n >= 0 ? { walking: go, at, i: n } : { walking: go, at });
+      }
+      this.draw(this.mq.matches ? 1 : ms / 1000); const m = this.state.i ? 'froyo' : 'mini'; this[m](this.mq.matches ? (this.state.i ? 6.4 : 1) : ms / 1000);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -112,6 +118,34 @@ class Component extends DCLogic {
     [[4, 9, 2], [5, 7, 1], [7, 3, 0]].forEach(([x0, w, y]) => { for (let x = 0; x < w; x++) put(x0 + x, y, y === 1 && x === 1 ? '*' : '@', y === 1 && x === 1 ? '#FFFFFF' : '#FFDC4E', 5); });
     Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
   }
+  // the topping machine: a cup rides the belt under three toppings, one letter per spot
+  froyo(t) {
+    const cv = this.mi; if (!cv) return;
+    const k = t % 10, S = [[0, -3], [1, 3], [2.6, 3], [3.4, 8], [5, 8], [5.8, 13], [7.4, 13], [8.6, 21], [10, 21]];
+    let q = 0; while (q < S.length - 2 && k >= S[q + 1][0]) q++;
+    const cx = Math.round(S[q][1] + (S[q + 1][1] - S[q][1]) * (k - S[q][0]) / (S[q + 1][0] - S[q][0]));
+    const at = [1, 3.4, 5.8].findIndex((a) => k >= a && k < a + 1.6), into = at < 0 ? 0 : k - [1, 3.4, 5.8][at], fall = at >= 0 && into < 1.3 ? Math.floor(into * 8) : -1;
+    const done = [1, 3.4, 5.8].filter((a) => k >= a + 0.7).length;
+    const key = 'f' + cx + ':' + fall + ':' + done + ':' + at + (this.amap ? 1 : 0); if (this.mk === key) return; this.mk = key;
+    const g = cv.getContext('2d'), P = 12, o = {}, put = (x, y, ch, c, b) => { o[x + ',' + y] = [x, y, ch, c, b || 0]; };
+    g.clearRect(0, 0, 204, 276); g.font = '700 13.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const edge = '#A897E0', dark = '#4A3F6E', T = [['o', '#FF7A5C'], ['%', '#C79A78'], ['*', '#FFD24A']], X = [3, 8, 13];
+    for (let y = 7; y <= 14; y++) { put(0, y, '|', edge); put(16, y, '|', edge); }
+    for (let x = 0; x <= 16; x++) { put(x, 5, '=', edge); put(x, 15, (((x - cx) % 3) + 3) % 3 ? '=' : 'o', '#9EE8FF', 2); put(x, 16, '=', edge); put(x, 22, '=', edge); }
+    for (let y = 17; y <= 21; y++) for (let x = 0; x <= 16; x++) put(x, y, x === 0 || x === 16 ? '|' : ':', x === 0 || x === 16 ? edge : dark);
+    X.forEach((c, n) => {
+      const [ch, col] = T[n];
+      for (let y = 1; y <= 4; y++) { const w = y < 4 ? 2 : 1; for (let x = -w; x <= w; x++) put(c + x, y, Math.abs(x) === w ? (y < 4 ? '|' : x < 0 ? '\\' : '/') : ch, Math.abs(x) === w ? edge : col, Math.abs(x) === w ? 0 : 3); }
+      put(c, 5, 'v', at === n ? '#FFFFFF' : edge, at === n ? 6 : 0); put(c, 6, at === n ? ':' : '-', at === n ? '#FFFFFF' : edge);
+      put(c, 21, 'o', at === n ? col : '#CDB8F0', at === n ? 8 : 0);
+    });
+    if (fall >= 0) for (let y = 7; y <= 8; y++) if ((y + 2 - fall % 2) % 2) put(X[at], y, T[at][0], T[at][1], 5);
+    const cup = ['..@..', '.@@@.', '@@@@@', 'U===U', '.U=U.'], spot = [[1, 1], [2, 0], [3, 1]];
+    cup.forEach((row, y) => row.split('').forEach((c, x) => { const px = cx + x - 2; if (c === '.' || px < 1 || px > 15) return; put(px, 10 + y, c === 'U' ? (x < 2 ? '\\' : '/') : c, c === '@' ? '#FFF6EA' : '#B9A5FF', c === '@' ? 4 : 2); }));
+    for (let n = 0; n < done; n++) [spot[n], [n * 2, 2]].forEach(([x, y]) => { const px = cx + x - 2; if (px >= 1 && px <= 15) put(px, 10 + y, T[n][0], T[n][1], 4); });
+    '[ SOON! ]'.split('').forEach((c, i) => { if (c !== ' ') put(4 + i, 19, c, '#F6AACD', 5); });
+    Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
+  }
   stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
   componentWillUnmount() { this.stop(); }
   draw(t) {
@@ -120,6 +154,7 @@ class Component extends DCLogic {
     const pw = Math.round(cw * dpr), ph = Math.round(chh * dpr), P = Math.ceil(Math.max(6, chh / 80, cw / 230) * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; this.prev = null; }
     const g = cv.getContext('2d'), W = Math.ceil(pw / P), H = Math.min(80, Math.ceil(ph / P));
+    const nar = W < 92; if (nar !== !!this.nar) { this.nar = nar; const a = this.P, b = nar ? [18, 48, 80] : [26, 64, 102], l = this.lamp === undefined ? 1 : this.lamp; this.P = b; this.tx += b[l] - a[l]; this.hx += b[l] - a[l]; this.setState({ nar }); }
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ox = Math.round(64 - W / 2), oy = clamp(Math.round(48 - H / 2), 0, 80 - H);
     if (this.sc) { const q = this.sc.style, k = P / dpr + 'px'; if (this.lp !== k + ox + oy) { this.lp = k + ox + oy; q.setProperty('--p', k); q.setProperty('--ox', ox); q.setProperty('--oy', oy); } }
@@ -137,6 +172,7 @@ class Component extends DCLogic {
     const HZ = 0.5, DT = 59, DB = 63, posts = this.P, walk = this.state.walking, hx = Math.round(this.hx);
     const lit = posts.map((q) => Math.max(0, Math.min(1, 1.6 - Math.abs(q - this.hx) / 9)));
     lit[1] = Math.max(lit[1], 0.75);   // the Photobooth lamp is always on
+    lit[2] = Math.max(lit[2], 0.35);   // the coming soon lamp glows softly
     const ov = {}, put = (x, y, ch, c) => { ov[x + ',' + y] = { ch, c }; };
     const hero = ['.HHH.', 'HSSSH', 'HSSSH', 'HHPHH', '.PPP.', 'PPPPP', '.PPP.'].concat(walk && Math.floor(t * 8) % 2 ? ['.L.L.', 'L...L'] : ['.L.L.', '.L.L.']);
     const hc = { H: [92, 74, 80], S: [214, 146, 108], P: [252, 190, 214], L: [150, 124, 200] };
@@ -181,13 +217,17 @@ class Component extends DCLogic {
   }
   renderVals() {
     if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._mi = (el) => { this.mi = el; this.mk = null; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
-    const Q = [{ name: 'Photobooth', lamp: 1, when: 'Nov – Dec 2026', text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.' }];
+    const Q = [
+      { name: 'Photobooth', sign: 'Photobooth', lamp: 1, open: true, c: '#FFC9A8', on: '#FFC9A8', off: '#D9B08F', when: 'Nov – Dec 2026', text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.', alt: 'The photobooth drawn in glowing letters: a tall black case with a yellow button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side.' },
+      { name: 'Froyo topping machine', sign: 'Froyo', lamp: 2, open: false, c: '#F6AACD', on: '#F6AACD', off: '#D08FB0', when: 'Coming soon', text: 'A little machine that adds the toppings to your frozen yogurt for you. I’m still working on this one. Stay tuned!', alt: 'A topping machine drawn in glowing letters. A cup of frozen yogurt rides a belt under three toppings, and a small screen says soon.' }
+    ];
+    this.lamps = Q.map((q) => q.lamp);
     const S = this.state, to = (n) => { this.tx = n; };
     return {
       cvRef: this._ref, glRef: this._gl, scRef: this._sc, miRef: this._mi, r: Q[S.i],
       stroll: (e) => { const m = this.map; if (!m || !this.cv) return; const b = this.cv.getBoundingClientRect(); to(Math.max(m.ox + 4, Math.min(m.ox + b.width / m.P - 4, Math.round(m.ox + (e.clientX - b.left) / m.P)))); },
-      signs: Q.map((q, j) => ({ label: q.name, x: this.P[q.lamp], cur: j === S.i ? 'true' : 'false', bg: S.at === q.lamp ? '#FFC9A8' : '#D9B08F', go: () => { to(this.P[q.lamp] - 4); this.setState({ i: j }); } })),
-      status: S.walking ? 'Shona is out for a walk…' : S.at === 1 ? 'at the Photobooth lamp' : S.at >= 0 ? 'this lamp is saved for the next side quest' : 'enjoying the view'
+      signs: Q.map((q, j) => ({ label: q.sign, x: this.P[q.lamp], cur: j === S.i ? 'true' : 'false', bg: S.at === q.lamp ? q.on : q.off, go: () => { this.lamp = q.lamp; to(this.P[q.lamp] - 4); this.setState({ i: j }); } })),
+      status: S.walking ? 'Shona is out for a walk…' : S.at === 1 ? 'at the Photobooth lamp' : S.at === 2 ? 'at the Froyo lamp' : S.at >= 0 ? 'this lamp is saved for the next side quest' : 'enjoying the view'
     };
   }
 }
