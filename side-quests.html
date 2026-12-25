@@ -10,61 +10,85 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#FFC9A8}a:hover{color:#FFFFFF}section a:hover{background:#FFFFFF !important}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+.sign{transition:transform .15s}
+.sign:hover{transform:translate(-50%,-3px) rotate(-2deg)}
+.go:hover{background:#FFFFFF !important;color:#120C22 !important}
+.sign:focus-visible,.go:focus-visible,.pbtn:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.pbtn:hover{background:#F6D8E2 !important;color:#2A1B4D !important}
+.box{animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{opacity:.6;margin-top:8px}}
+@media (prefers-reduced-motion: reduce){.box{animation:none}.sign{transition:none}}
 </style>
 <style>html{background:#120C22}body{margin:0}
-.sq{height:100vh !important;height:100dvh !important;min-height:460px}
+.sq{height:100vh !important;height:100dvh !important;min-height:520px}
+@media (max-height:720px) and (min-width:861px){.sq>.box{top:18px !important;padding:14px 20px !important}}
+@media (min-width:861px) and (max-width:1220px){.sq>.box{left:auto !important;right:28px;transform:none !important;width:min(680px,calc(100% - 330px)) !important}}
 @media (max-width:860px){
- .sq{height:auto !important;min-height:0;overflow:visible !important}
- .sq>canvas.scene{position:relative !important;height:52vh !important}
- .sq>canvas.glow{height:52vh !important}
- .sq>.card{position:relative !important;left:auto !important;top:auto !important;width:auto !important;max-width:640px;margin:-28px max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
- .sq>.card h1{font-size:44px !important}
+ .sq{height:auto !important;min-height:100vh !important;min-height:100dvh !important;overflow:visible !important}
+ .sq>.scene{position:relative !important;height:66vh !important;min-height:430px}
+ .sq>.hd{left:max(20px,env(safe-area-inset-left)) !important;top:max(14px,env(safe-area-inset-top)) !important;max-width:300px !important}
+ .sq>.box{position:relative !important;left:auto !important;top:auto !important;transform:none !important;width:auto !important;max-width:640px;margin:-44px max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) !important;gap:16px !important;padding:16px !important}
+ .sq>.bar{display:none !important}
 }
-.sq-top img{height:auto !important;aspect-ratio:3/4}
-@media (max-width:420px){.sq .sq-top{gap:14px !important}.sq-top img{width:122px !important}}
-@media (min-width:664px) and (max-width:860px){.sq>.card{margin-left:auto !important;margin-right:auto !important}}
+@media (min-width:664px) and (max-width:860px){.sq>.box{margin-left:auto !important;margin-right:auto !important}}
 </style>
 <script src="/dc-lite.js"></script>
 </head>
 <body>
 <div id="app">
 <div class="sq" style="width: 100%; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
-  <canvas class="scene" ref="{{cvRef}}" width="1280" height="800" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona walks up to her photobooth, it counts down and flashes three times, a photo strip slides out, and she takes it home." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
-  <canvas class="glow" ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
-
-  <main class="card" style="position: absolute; left: 32px; top: 24px; width: 540px; max-height: calc(100% - 48px); overflow: auto; box-sizing: border-box; padding: 16px 26px 20px; background: rgba(18,12,34,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8">
-    <a href="/" style="display: inline-block; padding: 6px 0; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
-    <h1 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 44px; line-height: 1; color: #FFFFFF">Side quests</h1>
-    <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #F3E6FF">Small projects I’ve built along the way.</p>
-    <sc-for list="{{quests}}" as="q" hint-placeholder-count="1">
-      <section style="margin-top: 16px; padding-top: 16px; border-top: 3px dashed #5A3CC8">
-        <div class="sq-top" style="display: flex; gap: 18px; align-items: flex-start">
-          <img src="{{q.img}}" alt="{{q.alt}}" width="720" height="960" style="width: 150px; height: 200px; object-fit: cover; flex: none; border: 3px solid #F6D8E2; box-sizing: border-box">
-          <div style="min-width: 0">
-            <h2 style="margin: 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 500; font-size: 28px; line-height: 1.1; color: #FFFFFF">{{q.name}}</h2>
-            <p style="margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #FFC9A8">{{q.when}}</p>
-            <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: #F3E6FF">{{q.text}}</p>
-          </div>
-        </div>
-        <p style="margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: #E2D4F7">{{q.more}}</p>
-        <a href="/photobooth" style="display: inline-block; margin-top: 12px; padding: 9px 14px; background: #FFC9A8; color: #120C22; font-family: 'Silkscreen', monospace; font-size: 13px; text-decoration: none">Explore it in 3D →</a>
-      </section>
+  <div class="scene" ref="{{scRef}}" style="position: absolute; inset: 0; overflow: hidden">
+    <canvas ref="{{cvRef}}" width="1280" height="800" onClick="{{stroll}}" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona stands under a lit lamp with a wooden sign." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+    <canvas ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
+    <sc-for list="{{signs}}" as="s" hint-placeholder-count="1">
+      <button type="button" class="sign" onClick="{{s.go}}" aria-label="Walk to {{s.label}}" aria-current="{{s.cur}}" style="position: absolute; left: calc(({{s.x}} + 0.5 - var(--ox, 0)) * var(--p, 10px)); top: calc((41 - var(--oy, 0)) * var(--p, 10px)); transform: translateX(-50%); min-height: 40px; padding: 0 12px; border: 3px solid #2A1B4D; background: {{s.bg}}; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 3px 3px 0 #1A1030">{{s.label}}</button>
     </sc-for>
+  </div>
+
+  <header class="hd" style="position: absolute; left: 32px; top: 16px; max-width: 250px">
+    <a href="/" style="display: inline-block; padding: 6px 0; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
+    <h1 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #FFFFFF">Side quests</h1>
+    <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #E2D4F7">Walk the boardwalk. Every lit lamp is a small project.</p>
+  </header>
+
+  <main class="box" style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: 680px; box-sizing: border-box; padding: 18px 22px; background: rgba(22,15,43,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; gap: 20px" aria-live="polite">
+    <img src="{{r.img}}" alt="{{r.alt}}" width="720" height="960" style="width: 96px; height: 128px; object-fit: cover; flex: none; border: 3px solid #F6D8E2; box-sizing: border-box">
+    <div style="flex: 1; min-width: 0">
+      <div style="font-family: 'Silkscreen', monospace; font-size: 12px; color: #FFC9A8">{{r.when}}</div>
+      <h2 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #FFFFFF">{{r.name}}</h2>
+      <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #F3E6FF">{{r.text}}</p>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px">
+        <a class="go" href="/photobooth" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; background: #FFC9A8; color: #120C22; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">See inside and try it →</a>
+      </div>
+    </div>
   </main>
+
+  <div class="bar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 36px; display: flex; align-items: center; gap: 24px; padding: 0 24px; background: rgba(14,9,30,0.92); font-size: 12px; color: #CDB8F0">
+    <span style="color: #FFFFFF">boardwalk.js</span>
+    <span><span style="color: #7CF2B0">●</span> {{status}}</span>
+    <span class="tip" style="margin-left: auto">click the boardwalk to go for a walk</span>
+  </div>
 </div>
 </div>
 <script>
 class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, walking: false, at: -1 }; this.P = [26, 64, 102]; this.hx = 34; this.tx = 60; }
   begin() {
     this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
     this.stop();
+    if (this.mq.matches) this.hx = this.tx;
     if (document.fonts && !this.fontHook) { this.fontHook = true; document.fonts.ready.then(() => { this.amap = null; this.prev = null; }); }
     let last = 0;
     const loop = (ms) => {
       this.raf = requestAnimationFrame(loop);
-      if (!this.cv || ms - last < 80) return;
-      last = ms; this.draw(this.mq.matches ? 1 : ms / 1000);
+      if (!this.cv || ms - last < 70) return;
+      const dt = last ? Math.min(0.15, (ms - last) / 1000) : 0; last = ms;
+      const d = this.tx - this.hx, go = Math.abs(d) > 0.05;
+      if (go) this.hx = this.mq.matches ? this.tx : this.hx + Math.sign(d) * Math.min(Math.abs(d), 16 * dt);
+      const at = this.P.findIndex((q) => Math.abs(q - this.hx) < 7);
+      if (go !== this.state.walking || at !== this.state.at) this.setState({ walking: go, at });
+      this.draw(this.mq.matches ? 1 : ms / 1000);
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -73,11 +97,13 @@ class Component extends DCLogic {
   draw(t) {
     const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth, chh = cv.clientHeight;
     if (!cw || !chh) return;
-    const pw = Math.round(cw * dpr), ph = Math.round(chh * dpr), P = Math.ceil(Math.max(6, cw / 128, chh / 80) * dpr);
+    const pw = Math.round(cw * dpr), ph = Math.round(chh * dpr), P = Math.ceil(Math.max(6, chh / 80, cw / 230) * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; this.prev = null; }
-    const g = cv.getContext('2d'), W = Math.min(128, Math.ceil(pw / P)), H = Math.min(80, Math.ceil(ph / P));
+    const g = cv.getContext('2d'), W = Math.ceil(pw / P), H = Math.min(80, Math.ceil(ph / P));
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    const ox = clamp(Math.round((W < 100 ? 90 : 64) - W / 2), 0, 128 - W), oy = clamp(Math.round(50 - H / 2), 0, 80 - H);
+    const ox = Math.round(64 - W / 2), oy = clamp(Math.round(48 - H / 2), 0, 80 - H);
+    if (this.sc) { const q = this.sc.style, k = P / dpr + 'px'; if (this.lp !== k + ox + oy) { this.lp = k + ox + oy; q.setProperty('--p', k); q.setProperty('--ox', ox); q.setProperty('--oy', oy); } }
+    this.map = { ox, P: P / dpr };
     if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); g.fillStyle = '#120C22'; g.fillRect(0, 0, pw, ph); }
     if (!this.amap || this.amap.size > 4000 || this.aP !== P) {
       this.atlas = this.atlas || document.createElement('canvas'); this.atlas.width = P * 64; this.atlas.height = P * 64; this.amap = new Map(); this.aP = P;
@@ -88,58 +114,28 @@ class Component extends DCLogic {
     const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
     const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
     const sky = (v) => v < 0.36 ? mix([28, 17, 58], [104, 60, 154], v / 0.36) : mix([104, 60, 154], [226, 128, 172], Math.min(1, (v - 0.36) / 0.14));
-    const HZ = 0.5, DT = 59, DB = 63, LAMP = 80, posts = [54, LAMP, 114];
-    // one loop: walk up, 3-2-1, three flashes, strip slides out, she takes it home
-    const CY = 13, k = t % CY, OUT = 62, IN = 84;
-    let hx = OUT, walk = false;
-    if (k > 0.6 && k < 3.4) { hx = OUT + (IN - OUT) * (k - 0.6) / 2.8; walk = true; }
-    else if (k >= 3.4 && k < 9.6) hx = IN;
-    else if (k >= 9.6 && k < 12.4) { hx = IN - (IN - OUT) * (k - 9.6) / 2.8; walk = true; }
-    hx = Math.round(hx);
-    let flash = 0; [5.8, 6.6, 7.4].forEach((f) => { if (k >= f && k < f + 0.4) flash = Math.max(flash, 1 - (k - f) / 0.4); });
-    const strip = k < 8 || k >= 9.6 ? 0 : Math.min(6, Math.floor((k - 8) * 6) + 1);
+    const HZ = 0.5, DT = 59, DB = 63, posts = this.P, walk = this.state.walking, hx = Math.round(this.hx);
+    const lit = posts.map((q) => Math.max(0, Math.min(1, 1.6 - Math.abs(q - this.hx) / 9)));
+    lit[1] = Math.max(lit[1], 0.75);   // the Photobooth lamp is always on
     const ov = {}, put = (x, y, ch, c) => { ov[x + ',' + y] = { ch, c }; };
-    const hero = ['.HHH.', 'HSSSH', 'HSSSH', 'HHPHH', '.PPP.', 'PPPPP', '.PPP.'].concat(walk && Math.floor(t * 6) % 2 ? ['.L.L.', 'L...L'] : ['.L.L.', '.L.L.']);
+    const hero = ['.HHH.', 'HSSSH', 'HSSSH', 'HHPHH', '.PPP.', 'PPPPP', '.PPP.'].concat(walk && Math.floor(t * 8) % 2 ? ['.L.L.', 'L...L'] : ['.L.L.', '.L.L.']);
     const hc = { H: [92, 74, 80], S: [214, 146, 108], P: [252, 190, 214], L: [150, 124, 200] };
     hero.forEach((row, y) => row.split('').forEach((q, x) => { if (hc[q]) put(hx + x - 2, DT - 9 + y, q === 'S' ? 'o' : q === 'H' ? '@' : '#', hc[q]); }));
-    if (k >= 9.6 && k < 12.4) for (let y = 0; y < 3; y++) put(hx - 3, DT - 5 + y, y % 2 ? '=' : '#', [255, 243, 248]);
-    // her photobooth: black case, sun disk and yellow button, ring light, screen, paper slot
-    const BX = 88, BW = 17, BT = DT - 29, edge = [112, 98, 146], dark = [40, 34, 52], side = [30, 25, 40], gold = [255, 200, 60], RX = BX + 8, RY = BT + 7;
-    for (let y = BT; y < DT; y++) for (let x = 0; x < BW + 4; x++) {
-      const ry = y - BT, X = BX + x;
-      if (ry === 0 || ry === 28) { put(X, y, '=', edge); continue; }
-      if (x === 0 || x === BW - 1 || x === BW + 3) { put(X, y, '|', edge); continue; }
-      if (x >= BW) { put(X, y, ':', side); continue; }
-      const d = Math.hypot(X - RX, y - RY);
-      if (Math.abs(d - 5) < 0.5) { put(X, y, 'o', mix([232, 214, 180], [255, 255, 255], flash)); continue; }
-      put(X, y, ':', d < 5 ? mix(dark, [255, 246, 226], flash * 0.5) : dark);
-    }
-    put(RX, RY, '@', [130, 190, 220]);
-    'PHOTOBOOTH'.split('').forEach((q, i) => put(BX + BW + 1, BT + 4 + i * 2, q, gold));
-    const digit = { 3: ['###', '..#', '###', '..#', '###'], 2: ['###', '..#', '###', '#..', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'] };
-    const count = k >= 3.8 && k < 5.6 ? 3 - Math.floor((k - 3.8) / 0.6) : 0, scr = k >= 3.4 && k < 9.6 ? [66, 96, 150] : [44, 50, 84];
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) put(BX + 3 + x, BT + 14 + y, '=', mix(scr, [255, 255, 255], flash * 0.8));
-    if (count) digit[count].forEach((row, y) => row.split('').forEach((q, x) => { if (q === '#') put(BX + 7 + x, BT + 15 + y, '#', [255, 243, 248]); }));
-    for (let x = 0; x < 9; x++) put(BX + 4 + x, BT + 22, '_', edge);
-    for (let y = 0; y < strip; y++) for (let x = 0; x < 5; x++) put(BX + 6 + x, BT + 22 + y, y % 2 ? '=' : (x === 2 ? 'o' : '#'), y % 2 ? [150, 128, 176] : [255, 243, 248]);
-    const lit = k >= 3.4 && k < 3.8;
-    for (let x = 1; x < BW + 2; x++) put(BX + x, BT - 1, x % 3 ? '*' : 'o', gold);
-    for (let x = 4; x < 15; x++) put(BX + x, BT - 2, '#', [58, 50, 72]);
-    [[5, 9], [6, 7], [8, 3]].forEach(([x0, n], j) => { for (let x = 0; x < n; x++) if (!(lit && j === 2)) put(BX + x0 + x, BT - 3 - j, j === 1 && x === 1 ? '*' : '@', lit ? [255, 244, 190] : [255, 214, 74]); });
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const X = x + ox, Y = y + oy, u = X / 128, v = Y / 80, h = hash(X, Y);
       let c, ch = null;
-      const lampD = Math.hypot(X - LAMP, (Y - 37) * 1.1), pi = posts.findIndex((p) => Math.abs(X - p) <= 1), o = ov[X + ',' + Y];
+      let lampD = 99, li = 0; for (let q = 0; q < 3; q++) { const d = Math.hypot(X - posts[q], (Y - 37) * 1.1); if (d < lampD) { lampD = d; li = q; } }
+      const pi = posts.findIndex((p) => Math.abs(X - p) <= 1), o = ov[X + ',' + Y];
       if (o) { c = o.c; ch = o.ch; }
       else if (Y === DT - 4) { c = [128, 88, 110]; ch = '-'; }
-      else if (Y > DT - 4 && Y < DT && X % 8 === 4) { c = [128, 88, 110]; ch = '|'; }
+      else if (Y > DT - 4 && Y < DT && ((X % 8) + 8) % 8 === 4) { c = [128, 88, 110]; ch = '|'; }
       else if (pi >= 0 && X === posts[pi] && Y >= 39 && Y < DT) { c = [84, 60, 116]; ch = '#'; }
       else if (pi >= 0 && Y >= 33 && Y <= 38) {
         if (Y === 33 || Y === 38) { c = [84, 60, 116]; ch = Y === 33 ? '^' : '='; }
-        else { const on = X === posts[pi] || pi === 1, f = pi === 1 ? 0.94 + 0.06 * Math.sin(t * 9 + h * 6) : 0.1; c = mix([60, 42, 84], X === posts[pi] ? [255, 248, 220] : [255, 190, 110], on ? f : 0.08); ch = X === posts[pi] ? '@' : '#'; }
+        else { const f = Math.max(0.08, lit[pi] * (0.94 + 0.06 * Math.sin(t * 9 + h * 6))); c = mix([60, 42, 84], X === posts[pi] ? [255, 248, 220] : [255, 190, 110], f); ch = X === posts[pi] ? '@' : '#'; }
       }
-      else if (Y >= DT && Y <= DB) { c = X % 6 === 0 ? [96, 64, 86] : mix([150, 104, 120], [176, 126, 136], h * 0.5); ch = Y === DT ? '=' : (X % 6 === 0 ? '|' : '='); }
-      else if (Y > DB && Y < 72 && X % 12 === 2) { c = [56, 36, 70]; ch = '|'; }
+      else if (Y >= DT && Y <= DB) { c = ((X % 6) + 6) % 6 === 0 ? [96, 64, 86] : mix([150, 104, 120], [176, 126, 136], h * 0.5); ch = Y === DT ? '=' : (((X % 6) + 6) % 6 === 0 ? '|' : '='); }
+      else if (Y > DB && Y < 72 && ((X % 12) + 12) % 12 === 2) { c = [56, 36, 70]; ch = '|'; }
       else if (v < HZ) {
         const hill = 0.47 + 0.014 * Math.sin(u * 6 + 2) + 0.01 * Math.sin(u * 21);
         if (v > hill) c = mix([66, 42, 106], [120, 74, 140], (v - hill) / 0.04 * 0.4);
@@ -147,11 +143,10 @@ class Component extends DCLogic {
       } else {
         const q = (v - HZ) / (1 - HZ); c = mix(sky(HZ - (v - HZ) * 0.8), [32, 20, 64], 0.32 + q * 0.35);
         const rip = Math.sin(v * 130 - t * 2.6 + u * 12 + h * 2);
-        if (Math.abs(X - LAMP) <= 2 && rip > 0.2 && Y > DB) { c = mix(c, [255, 200, 140], 0.65); ch = '~'; }
+        if (lit[li] > 0.1 && Math.abs(X - posts[li]) <= 2 && rip > 0.2 && Y > DB) { c = mix(c, [255, 200, 140], 0.65 * lit[li]); ch = '~'; }
         else if (rip > 0.93) { c = mix(c, [246, 216, 226], 0.3); ch = '-'; }
       }
-      if (lampD < 18 && !o) c = mix(c, [255, 206, 150], 0.6 * Math.pow(1 - lampD / 18, 1.4));
-      if (flash && !o) { const d = Math.hypot(X - RX, Y - RY); if (d < 20) c = mix(c, [255, 250, 240], 0.55 * flash * (1 - d / 20)); }
+      if (lampD < 18 && !o && lit[li] > 0) { const e = Math.pow(1 - lampD / 18, 1.4); c = mix(c, [255, 206, 150], 0.68 * lit[li] * e); if (!ch && e * lit[li] > 0.35 && h > 0.6) ch = '*'; }
       const L = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
       if (!ch) ch = ramp[Math.min(8, Math.floor(Math.pow(L, 0.85) * 9))];
       const gy = (c[0] + c[1] + c[2]) / 3, S = gy > 170 ? 1.25 : 1.55, B = gy > 170 ? 1 : 1.32, warm = c[0] > c[2] ? 1.12 : 1, n = (z) => Math.max(0, Math.min(255, z)) & 240;
@@ -165,11 +160,16 @@ class Component extends DCLogic {
     if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } const x = this.gl.getContext('2d'); x.filter = 'blur(1.3px)'; x.clearRect(0, 0, gw, gh); x.drawImage(cv, 0, 0, gw, gh); }
   }
   renderVals() {
-    if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; }
-    return { cvRef: this._ref, glRef: this._gl, quests: [{
-      name: 'Photobooth', when: 'Nov – Dec 2026', img: '/assets/photobooth.jpg', alt: 'Model of the photobooth: a tall black case with a big yellow button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side.',
-      text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.',
-      more: 'You can take 1 to 5 photos, change the light and the timer, pick a frame, and print the date or your own words at the bottom.' }] };
+    if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
+    const Q = [{ name: 'Photobooth', lamp: 1, when: 'Nov – Dec 2026', img: '/assets/photobooth.jpg', alt: 'Model of the photobooth: a tall black case with a big yellow button on a sun-shaped disk, a ring light, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side.',
+      text: 'A little photobooth that sits on a table. Press the big yellow button, smile through the countdown, and your strip prints on thermal paper.' }];
+    const S = this.state, to = (n) => { this.tx = n; };
+    return {
+      cvRef: this._ref, glRef: this._gl, scRef: this._sc, r: Q[S.i],
+      stroll: (e) => { const m = this.map; if (!m || !this.cv) return; const b = this.cv.getBoundingClientRect(); to(Math.max(m.ox + 4, Math.min(m.ox + b.width / m.P - 4, Math.round(m.ox + (e.clientX - b.left) / m.P)))); },
+      signs: Q.map((q, j) => ({ label: q.name, x: this.P[q.lamp], cur: j === S.i ? 'true' : 'false', bg: S.at === q.lamp ? '#FFC9A8' : '#D9B08F', go: () => { to(this.P[q.lamp] - 4); this.setState({ i: j }); } })),
+      status: S.walking ? 'Shona is out for a walk…' : S.at === 1 ? 'at the Photobooth lamp' : S.at >= 0 ? 'this lamp is saved for the next side quest' : 'enjoying the view'
+    };
   }
 }
 

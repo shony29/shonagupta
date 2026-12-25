@@ -23,9 +23,27 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 .pb{padding:9px 14px;border:1px solid rgba(201,166,240,0.45);border-radius:6px;background:#2B2540;color:#FFFFFF;font:600 13px 'JetBrains Mono',monospace;cursor:pointer;min-height:44px}
 .pb:hover{background:#4A3F6E}.pb[aria-pressed=true]{background:#FFC9A8;border-color:#FFC9A8;color:#120C22}
 .pb:focus-visible,.pbm:focus-visible{outline:3px solid #FFC9A8;outline-offset:2px}
+.code{margin:18px 0 0;padding:18px 20px;background:#0C0818;border-radius:6px;border:1px solid rgba(201,166,240,0.2);font:400 12.5px/1.7 'JetBrains Mono',monospace;color:#E2D4F7;white-space:pre;overflow-x:auto}
+.code:focus-visible{outline:3px solid #FFC9A8;outline-offset:2px}
+.h3{margin:44px 0 0;font-family:'Pixelify Sans',sans-serif;font-weight:500;font-size:21px;color:#FFFFFF}
+.pb:disabled,.big:disabled{opacity:.45;cursor:default}[hidden]{display:none !important}
+.booth{position:relative;width:260px;margin:0 auto;padding-top:62px}
+.big{position:absolute;left:50%;top:0;width:104px;height:66px;margin-left:-52px;padding:0;border:0;background:none;cursor:pointer;z-index:1}
+.big i{position:absolute;left:10px;right:10px;top:0;height:52px;border-radius:50% 50% 12px 12px/84% 84% 12px 12px;background:radial-gradient(circle at 38% 26%,#FFF3B8 0 9%,#FFD640 34%,#EDB51A 100%);transition:transform .08s}
+.big b{position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:7px;background:linear-gradient(#33323B,#111015)}
+.big:hover i{filter:brightness(1.08)}.big:active i{transform:translateY(9px)}.big:focus-visible{outline:3px solid #FFC9A8;outline-offset:4px;border-radius:12px}
+.case{position:relative;padding:18px 18px 0;height:404px;box-sizing:border-box;background:linear-gradient(100deg,#25242C,#17161C);border:1px solid #4B4660;border-top:6px solid #FFC10E;border-radius:4px}
+.ringl{--c:255,165,80;--k:.25;width:118px;height:118px;margin:0 auto;border-radius:50%;box-sizing:border-box;border:13px dotted rgba(255,250,238,.96);background:radial-gradient(circle,#05060A 0 5px,#4F6C8A 6px 7px,#1B1A21 8px);box-shadow:0 0 calc(10px + 42px*var(--k)) calc(12px*var(--k)) rgba(var(--c),calc(.35 + .55*var(--k))),inset 0 0 18px rgba(var(--c),calc(.15 + .5*var(--k)));transition:box-shadow .25s}
+.scr{display:block;width:100%;aspect-ratio:4/3;margin-top:16px;border:5px solid #08080B;box-sizing:border-box;border-radius:3px;background:#1C1D1C;cursor:pointer}
+.slot{width:172px;height:9px;margin:16px auto 0;border-radius:3px;background:#050507;box-shadow:inset 0 2px 3px #000}
+.strip{position:relative;z-index:2;width:150px;height:0;margin:-5px auto 0;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13px}.opt>span:first-child{flex:0 0 64px;color:#FFC9A8}
+.val{min-width:76px;text-align:center;color:#FFFFFF}
+.inp{flex:1 1 150px;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid rgba(201,166,240,0.45);border-radius:6px;background:#0C0818;color:#FFFFFF;font:400 16px 'JetBrains Mono',monospace}
+.inp:focus-visible{outline:3px solid #FFC9A8;outline-offset:2px}
 </style>
-<style>html{background:#120C22}body{margin:0}@media (max-width:860px){.pbm{height:min(120vw,62vh) !important;min-height:320px}}@media (max-width:480px){.tb td:first-child{white-space:normal !important;width:34%}}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}#app>div>div{padding-left:max(20px,env(safe-area-inset-left)) !important;padding-right:max(20px,env(safe-area-inset-right)) !important}}</style>
-<script src="/dc-lite.js"></script><script src="/photobooth-3d.js" defer></script>
+<style>html{background:#120C22}body{margin:0}@media (max-width:860px){.pbm{height:min(120vw,62vh) !important;min-height:320px}}@media (max-width:480px){.tb td:first-child{white-space:normal !important;width:34%}.tb3 td:first-child{width:26px}}@media (max-width:860px){nav.toc{display:none !important}h1{font-size:48px !important}#app>div>div{padding-left:max(20px,env(safe-area-inset-left)) !important;padding-right:max(20px,env(safe-area-inset-right)) !important}}</style>
+<script src="/dc-lite.js"></script><script src="/photobooth-3d.js" defer></script><script src="/photobooth-try.js" defer></script>
 </head>
 <body>
 <div id="app">
@@ -34,30 +52,33 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
 
     <nav class="toc" aria-label="On this page" style="flex: 1 1 160px; max-width: 180px; padding-top: 200px; display: flex; flex-direction: column; gap: 12px; font-size: 12px">
       <a href="#pb-overview">— overview</a>
-      <a href="#pb-use">— using it</a>
-      <a href="#pb-look">— the prints</a>
-      <a href="#pb-idea">— how it changed</a>
-      <a href="#pb-case">— the case</a>
-      <a href="#pb-wiring">— wiring</a>
-      <a href="#pb-fixes">— what went wrong</a>
-      <a href="#pb-mine">— what I did</a>
-      <a href="#pb-next">— what’s next</a>
+      <a href="#pb-why">— why I built it</a>
+      <a href="#pb-try">— try it</a>
+      <a href="#pb-how">— how it works</a>
+      <a href="#pb-code">— the code</a>
+      <a href="#pb-case">— designing it</a>
+      <a href="#pb-ring">— the ring light problem</a>
+      <a href="#pb-wiring">— the wiring</a>
+      <a href="#pb-look">— getting the prints right</a>
+      <a href="#pb-learned">— what I learned</a>
     </nav>
 
     <article style="flex: 999 1 640px; min-width: 0; max-width: 760px">
       <a href="/side-quests" style="font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to side quests</a>
       <h1 style="margin: 22px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 68px; line-height: 1; color: #FFFFFF; text-shadow: 0 0 18px rgba(246,170,205,0.5)">Photobooth</h1>
       <p style="margin: 12px 0 0; font-size: 16px; color: #F6D8E2">A tabletop photobooth with one big yellow button.</p>
-      <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Onshape · ESP32-S3 · Arduino · Soldering · Nov – Dec 2026</p>
+      <p style="margin: 8px 0 0; font-size: 12px; color: #8E7EB8">Onshape · ESP32-S3 · Arduino · Nov – Dec 2026</p>
 
       <div data-pb-wrap style="margin-top: 28px">
-        <div class="pbm" data-pb-model data-model="/assets/photobooth.glb" data-wires="/assets/photobooth-wires.json" tabindex="0" role="group" aria-label="3D model of the photobooth. Use the left and right arrow keys to turn it and see inside." style="position: relative; width: 100%; height: 560px; overflow: hidden; border-radius: 6px; background: radial-gradient(90% 80% at 50% 45%, #E9DCF8 0%, #BFA6DE 100%); user-select: none; -webkit-user-select: none">
+        <div class="pbm" data-pb-model data-model="/assets/photobooth.glb" data-wires="/assets/photobooth-wires.json" tabindex="0" role="group" aria-label="3D model of the photobooth. Use the arrow keys to turn it and see inside." style="position: relative; width: 100%; height: 560px; overflow: hidden; border-radius: 6px; background: radial-gradient(90% 80% at 50% 45%, #E9DCF8 0%, #BFA6DE 100%); user-select: none; -webkit-user-select: none">
           <img src="/assets/photobooth-hero.jpg" alt="Model of the photobooth: a tall black case with a yellow button on a sun-shaped disk, a ring light around the lens, a touch screen, a paper slot, and PHOTOBOOTH in yellow letters down the side" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; pointer-events: none">
         </div>
         <div data-pb-status role="status" class="cap" style="min-height: 0"></div>
-        <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: #E2D8F5; text-align: center">Hold it and drag left to turn it and see inside. Drag right to close it up.</p>
+        <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: #E2D8F5; text-align: center">Hold the photobooth and drag left to turn it and see inside, or right to close it up. Drag up or down to see the top and bottom.</p>
         <div style="margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
           <button type="button" class="pb" data-pb-toggle aria-pressed="false">See inside</button>
+          <button type="button" class="pb" data-pb-top>Top</button>
+          <button type="button" class="pb" data-pb-bottom>Bottom</button>
           <button type="button" class="pb" data-pb-in aria-label="Zoom in">+</button>
           <button type="button" class="pb" data-pb-out aria-label="Zoom out">−</button>
           <button type="button" class="pb" data-pb-reset>Reset</button>
@@ -76,123 +97,182 @@ a{color:#FFC9A8}a:hover{color:#FFFFFF}
       </div>
 
       <section id="pb-overview" style="margin-top: 32px">
-        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> Press the button, smile through the countdown, and a photo strip prints out on the spot. There’s no phone or app involved: the camera, light, screen and printer all fit in a case about 20 cm tall.</p>
+        <p class="p" style="margin-top: 0"><strong style="color: #FFC9A8">TL;DR:</strong> Press the big yellow button, smile through the countdown, and a photo strip prints out on the spot. The camera, light, screen and printer all fit in a case about 20 cm tall, and you don’t need a phone or an app to use it.</p>
         <table class="tb" aria-label="Photobooth at a glance">
           <tr><th scope="col">At a glance</th><th scope="col"></th></tr>
           <tr><td>Size</td><td>100 × 95 × 200 mm, plus the button</td></tr>
-          <tr><td>Brain</td><td>ESP32-S3 camera board</td></tr>
-          <tr><td>Screen</td><td>2.8" touch screen, 320 × 240</td></tr>
-          <tr><td>Light</td><td>24-LED ring, 66 mm across</td></tr>
-          <tr><td>Printer</td><td>Bluetooth thermal printer, 384 dots across</td></tr>
-          <tr><td>Strips</td><td>1 to 5 photos, 8 frames</td></tr>
+          <tr><td>Electronics</td><td>ESP32-S3 camera board, 2.8" touch screen, 24-LED ring light, arcade button, Bluetooth thermal printer</td></tr>
+          <tr><td>Strips</td><td>1 to 5 photos, 8 frames, with the date or your own words</td></tr>
           <tr><td>Tools</td><td>Onshape, Arduino IDE, soldering iron</td></tr>
         </table>
       </section>
 
-      <section id="pb-use" style="margin-top: 72px">
-        <h2 class="h2">Using it</h2>
-        <p class="p">You can run the whole thing with just the yellow button. The touch screen is there if you want to change something first.</p>
-        <table class="tb" aria-label="Using the photobooth step by step">
-          <tr><th scope="col">Step</th><th scope="col">What happens</th></tr>
-          <tr><td>1. Home</td><td>The screen shows a live picture with Start and Options.</td></tr>
-          <tr><td>2. Countdown</td><td>Press the button and get into position. The numbers show over the live picture.</td></tr>
-          <tr><td>3. Photos</td><td>The screen flashes white for each photo, then it counts down again for the next one.</td></tr>
-          <tr><td>4. Review</td><td>Your finished strip appears, with Print and Discard.</td></tr>
-          <tr><td>5. Print</td><td>The strip goes to the printer over Bluetooth and comes out of the slot.</td></tr>
-        </table>
-        <p class="p" style="margin-top: 32px">Everything in Options is remembered for next time:</p>
-        <table class="tb" aria-label="Options">
+      <section id="pb-why" style="margin-top: 72px">
+        <h2 class="h2">Why I built it</h2>
+        <p class="p">I already had a little thermal printer that worked through an app on my phone. I wanted a real camera that could do the whole thing by itself: one button, a countdown, and a strip in your hand.</p>
+        <p class="p">Getting there took a few plans. A Raspberry Pi could run a big screen, but the parts came to about $247. A ready-made camera board had its screen and buttons on the back, right where the printer had to go. An ESP32 was cheaper and much smaller, so I built around that. It had a mirror on the front at first, but the mirror looked wrong, so I swapped it for a touch screen.</p>
+      </section>
+
+      <section id="pb-try" style="margin-top: 72px">
+        <h2 class="h2">Try it</h2>
+        <p class="p">Press the <strong style="color: #FFC9A8">yellow button</strong>, wait for the flashes, then print your strip. My pixel stand-in will pose for you, or you can turn on your own camera.</p>
+        <div data-pb-try style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 28px 36px; align-items: flex-start">
+          <div style="flex: 0 0 260px; margin: 0 auto; min-height: 480px">
+            <div class="booth">
+              <button type="button" class="big" data-t-press aria-label="Yellow button: take photos, or print your strip"><i></i><b></b></button>
+              <div class="case">
+                <div class="ringl" data-t-ring aria-hidden="true"></div>
+                <canvas class="scr" data-t-screen width="640" height="480" role="img" aria-label="The photobooth’s screen, showing the live picture"></canvas>
+                <div class="slot" aria-hidden="true"></div>
+                <div class="strip" data-t-strip></div>
+              </div>
+            </div>
+          </div>
+          <div style="flex: 1 1 300px; min-width: 0">
+            <p data-t-note role="status" style="margin: 0; min-height: 44px; font-size: 14px; line-height: 1.6; color: #F6D8E2"></p>
+            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+              <button type="button" class="pb" data-t-print hidden>Print</button>
+              <button type="button" class="pb" data-t-discard hidden>Discard</button>
+              <a class="pb" data-t-dl download="photobooth-strip.png" href="#pb-try" hidden style="text-decoration: none; box-sizing: border-box; display: inline-flex; align-items: center">Save your strip</a>
+              <button type="button" class="pb" data-t-cam aria-pressed="false">Use my camera</button>
+            </div>
+            <div data-t-opt style="margin-top: 20px; padding-top: 6px; border-top: 1px solid rgba(201,166,240,0.25)">
+              <div class="opt"><span>Photos</span><button type="button" class="pb" data-t-less aria-label="Fewer photos">−</button><span class="val" data-t-n aria-live="polite">3</span><button type="button" class="pb" data-t-more aria-label="More photos">+</button></div>
+              <div class="opt" role="group" aria-label="Timer"><span>Timer</span><button type="button" class="pb" data-t-sec="3">3s</button><button type="button" class="pb" data-t-sec="5">5s</button><button type="button" class="pb" data-t-sec="10">10s</button></div>
+              <div class="opt"><span>Frame</span><button type="button" class="pb" data-t-prev aria-label="Previous frame">‹</button><span class="val" data-t-frame aria-live="polite">Classic</span><button type="button" class="pb" data-t-next aria-label="Next frame">›</button></div>
+              <div class="opt" role="group" aria-label="Light"><span>Light</span><button type="button" class="pb" data-t-light="Warm">Warm</button><button type="button" class="pb" data-t-light="Neutral">Neutral</button><button type="button" class="pb" data-t-light="Cool">Cool</button></div>
+              <div class="opt"><label for="pb-text" style="flex: 0 0 64px; color: #FFC9A8">Text</label><input id="pb-text" class="inp" data-t-text maxlength="22" placeholder="today’s date" autocomplete="off"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pb-how" style="margin-top: 72px">
+        <h2 class="h2">How it works</h2>
+        <p class="p">The ESP32 is always on one of a few screens: home, options, review and so on. The home screen shows a live picture from the camera. Pressing the button starts the countdown, and the ring light brightens while you pose. After the last photo, the board builds the strip itself, shows it to you, and sends it to the printer over Bluetooth.</p>
+        <table class="tb" aria-label="Photobooth options">
           <tr><th scope="col">Option</th><th scope="col">Choices</th></tr>
           <tr><td>Photos</td><td>1 to 5 on a strip</td></tr>
           <tr><td>Timer</td><td>3, 5 or 10 seconds</td></tr>
-          <tr><td>Light</td><td>Warm, neutral or cool</td></tr>
-          <tr><td>Brightness</td><td>Low, medium or high</td></tr>
+          <tr><td>Light</td><td>Warm, neutral or cool, in three brightness levels</td></tr>
           <tr><td>Frame</td><td>Classic, Film, Doodle, Music, Taped, Starry, Hearts or Minimal</td></tr>
-          <tr><td>Text</td><td>Today’s date, or up to 22 characters typed on the built-in keyboard</td></tr>
+          <tr><td>Text</td><td>Today’s date, or up to 22 characters from the built-in keyboard</td></tr>
           <tr><td>Screen</td><td>Colour or black and white while you pose</td></tr>
         </table>
+        <p class="p" style="margin-top: 20px">Your choices are saved, so they’re still there the next time it’s switched on.</p>
       </section>
 
-      <section id="pb-look" style="margin-top: 72px">
-        <h2 class="h2">Getting the prints right</h2>
-        <p class="p">This took the most tries. A thermal printer can only make black dots, so every grey in a photo has to be faked with a pattern of dots. Get the pattern wrong and faces look strange.</p>
-        <table class="tb" aria-label="Print versions">
-          <tr><th scope="col">Version</th><th scope="col">How it came out</th></tr>
-          <tr><td>Sharpened photos</td><td>Faces looked like spooky pencil etchings, with harsh lines around the eyes</td></tr>
-          <tr><td>First dot pattern</td><td>Even worse, so I went back to softer greys</td></tr>
-          <tr><td>Softer photos</td><td>Very good, and it became the look I aimed for</td></tr>
-          <tr><td>First print from the booth</td><td>Better, but faded, with too many dots</td></tr>
-          <tr><td>More heat</td><td>Way too dark</td></tr>
-          <tr><td>Heat turned back down</td><td>Close to the printer’s normal setting, with a cleaner dot pattern</td></tr>
-        </table>
-        <p class="p" style="margin-top: 24px">The photos also get a gentle skin smoothing that leaves eyes, hair and lips sharp. I tried a much stronger version, like a beauty filter, and went back to the softer one.</p>
+      <section id="pb-code" style="margin-top: 72px">
+        <h2 class="h2">The code</h2>
+        <p class="p">The photobooth runs one Arduino sketch, split into a main file and a few smaller ones for the printer, the frames and sharing.</p>
+        <h3 class="h3">Taking the photos</h3>
+        <p class="p">One loop runs the whole shoot. Each photo gets its own countdown over the live picture, then a flash, then a spot on the strip.</p>
+        <pre class="code" tabindex="0"><span style="color: #F6AACD">for</span> (<span style="color: #F6AACD">int</span> i = 0; i &lt; opt.shots; i++) {
+  <span style="color: #F6AACD">String</span> label = "Photo " + <span style="color: #F6AACD">String</span>(i + 1) + " of " + <span style="color: #F6AACD">String</span>(opt.shots);
+  <span style="color: #F6AACD">for</span> (<span style="color: #F6AACD">int</span> n = COUNT_SECS[opt.count]; n &gt;= 1; n--)
+    liveFor(1000, <span style="color: #F6AACD">String</span>(n), label);     <span style="color: #8E7EB8">// live picture with a big number on top</span>
 
-      </section>
+  <span style="color: #F6AACD">if</span> (!grabPhoto()) {
+    ringIdle();
+    message("Oops", "Camera busy, try again", 2000);
+    mode = HOME; <span style="color: #F6AACD">return</span>;
+  }
+  tft.fillScreen(ILI9341_WHITE);         <span style="color: #8E7EB8">// flash</span>
+  smoothSkin();
+  placePhoto(i);                         <span style="color: #8E7EB8">// drop it into its spot on the strip</span>
+  <span style="color: #F6AACD">if</span> (i &lt; opt.shots - 1) liveFor(800, "", "Got it!");
+}</pre>
+        <div class="cap">From photobooth.ino.</div>
+        <h3 class="h3">Smoothing skin, and nothing else</h3>
+        <p class="p">Each pixel’s colour decides whether it could be skin. If it is, it blends gently with its neighbours. A big difference between them means an edge, like an eye or a lip, so those are left alone.</p>
+        <pre class="code" tabindex="0"><span style="color: #F6AACD">int</span> cb = 128 + (-43 * p[0] - 85 * p[1] + 128 * p[2]) / 256;
+<span style="color: #F6AACD">int</span> cr = 128 + (128 * p[0] - 107 * p[1] - 21 * p[2]) / 256;
+<span style="color: #F6AACD">if</span> (cb &lt; 77 || cb &gt; 127 || cr &lt; 133 || cr &gt; 173) <span style="color: #F6AACD">continue</span>;   <span style="color: #8E7EB8">// not skin, so leave it</span>
 
-      <section id="pb-idea" style="margin-top: 72px">
-        <h2 class="h2">How the idea changed</h2>
-        <p class="p">It started as a way to use a little printer I already had. The plan changed a lot before it became this.</p>
-        <table class="tb" aria-label="How the idea changed">
-          <tr><th scope="col">Plan</th><th scope="col">Why it changed</th></tr>
-          <tr><td>A phone page</td><td>It made nice strips, but I wanted a real object with a real button.</td></tr>
-          <tr><td>Raspberry Pi</td><td>It could run a big screen, but the parts came to about $247.</td></tr>
-          <tr><td>Ready-made camera board</td><td>Its screen and buttons were on the back, exactly where the printer had to go.</td></tr>
-          <tr><td>ESP32 with a mirror</td><td>Much cheaper, and small enough for my case. But the mirror looked wrong.</td></tr>
-          <tr><td>ESP32 with a touch screen</td><td>You can see yourself, and choose your options. This is the one I kept.</td></tr>
-        </table>
+<span style="color: #8E7EB8">// ...average the 25 pixels around this one into mr, mg and mb...</span>
+
+<span style="color: #F6AACD">int</span> diff = (abs(mr - p[0]) + abs(mg - p[1]) + abs(mb - p[2])) / 3;
+<span style="color: #F6AACD">int</span> k = diff &lt; 8 ? SMOOTHING : diff &lt; 16 ? SMOOTHING / 2 : 0;   <span style="color: #8E7EB8">// edges stay sharp</span></pre>
+        <div class="cap">From photobooth.ino, shortened.</div>
+        <h3 class="h3">Not losing any lines</h3>
+        <p class="p">The first strip came out squished. The board was sending the picture faster than the printer could take it, and every refused piece was simply lost. Now it waits and sends the same piece again.</p>
+        <pre class="code" tabindex="0"><span style="color: #8E7EB8">// if the radio is busy the write is refused: wait and send the same piece again,</span>
+<span style="color: #8E7EB8">// so no lines go missing</span>
+<span style="color: #F6AACD">int</span> tries = 0;
+<span style="color: #F6AACD">while</span> (!pWrite-&gt;writeValue((<span style="color: #F6AACD">const</span> <span style="color: #F6AACD">uint8_t</span> *)job.data() + off, n, false)) {
+  <span style="color: #F6AACD">if</span> (++tries &gt; 300 || !pClient-&gt;isConnected()) <span style="color: #F6AACD">return</span> "Printer stopped listening";
+  delay(10);
+}
+delay(8);</pre>
+        <div class="cap">From printer.h.</div>
+        <h3 class="h3">Sending it to your phone</h3>
+        <p class="p">The newest version adds a “To my phone” button. The photobooth makes its own small Wi-Fi network and shows two QR codes: the first joins the network, and the second opens your strip so you can save it. It works anywhere, even without internet.</p>
+        <pre class="code" tabindex="0"><span style="color: #F6AACD">void</span> drawShare() {
+  screen-&gt;fillScreen(C_BG);
+  text(screen, 160, 6, "Get it on your phone", 2, C_TEXT);
+  drawQR("WIFI:T:WPA;S:" SHARE_SSID ";P:" SHARE_PASS ";;", 12, 28, 140);
+  drawQR(photoUrl(reviewNumber), 168, 28, 140);
+  text(screen, 82, 172, "1. Scan to join", 1, C_TEXT);
+  text(screen, 238, 172, "2. Scan to open", 1, C_TEXT);
+  button(B_SHARE_DONE, "Done", true, 2);
+  pushScreen();
+}</pre>
+        <div class="cap">From photobooth.ino, shortened.</div>
       </section>
 
       <section id="pb-case" style="margin-top: 72px">
-        <h2 class="h2">Designing the case</h2>
-        <p class="p">I modelled the case in Onshape as four parts: the main body, a front panel, a back panel and the sun disk. The walls are 5 mm thick, and both panels have a lip that presses into the body.</p>
-        <p class="p">The front does most of the work. From top to bottom, it has a groove for the ring light with a hole for the lens, a window for the screen, a slot for the paper, and a small ledge that holds the stylus. The word PHOTOBOOTH runs down the right side as part of the case.</p>
-        <p class="p">The hard part was depth. The screen’s pins stick out behind it, and they ran straight into the printer. In the model, the screen now sits directly in front of the printer, and its wires climb the narrow gap beside it.</p>
+        <h2 class="h2">Designing it</h2>
+        <p class="p">I modelled the case in Onshape as four parts: the main body, a front panel, a back panel and the sun disk under the button. The walls are 5 mm thick, and both panels have a lip that presses into the body.</p>
+        <p class="p">The front does most of the work. From top to bottom, it has a groove for the ring light with a hole for the lens, a window for the screen, a slot for the paper, and a small ledge for the stylus. PHOTOBOOTH runs down the right side as part of the case.</p>
+        <p class="p">Depth was the hard part. The screen’s pins stick out behind it, and they ran straight into the printer. In the final layout the screen sits right in front of the printer, and its wires climb the narrow gap beside it.</p>
+      </section>
 
+      <section id="pb-ring" style="margin-top: 72px">
+        <h2 class="h2">The ring light problem</h2>
+        <p class="p">The ring light has tiny copper pads for its wires, and mine kept breaking. It took two tries to get it right.</p>
+        <table class="tb tb3" aria-label="Ring lights I tried">
+          <tr><th scope="col">Try</th><th scope="col">Setup</th><th scope="col">What happened</th></tr>
+          <tr><td>1</td><td style="color: #FFFFFF">Bare ring, soldered by hand</td><td>The solder kept failing, and in the end the pads came off the ring.</td></tr>
+          <tr><td>2</td><td style="color: #7CF2B0">Ring with its wires already attached</td><td>Worked. It’s the same kind of light with 24 LEDs, but there are no tiny pads to solder.</td></tr>
+        </table>
+        <p class="p" style="margin-top: 20px">After that, I chose parts that were already soldered wherever I could. The button was the only thing I soldered myself.</p>
       </section>
 
       <section id="pb-wiring" style="margin-top: 72px">
-        <h2 class="h2">Wiring</h2>
-        <p class="p">The camera board has limited free pins, so every wire had to earn its spot.</p>
+        <h2 class="h2">The wiring</h2>
+        <p class="p">The camera uses up a lot of the board’s pins, so the rest had to be planned carefully. Touch could share pins with the screen or take over the memory card’s. I gave it its own, so the wires just push on, and the photobooth doesn’t save to a card.</p>
         <table class="tb" aria-label="Wiring">
           <tr><th scope="col">Part</th><th scope="col">Pins on the ESP32</th></tr>
           <tr><td>Screen</td><td>CS 41, RESET 1, DC 2, SDI 42, SCK 47, LED 3</td></tr>
           <tr><td>Touch</td><td>CLK 39, CS 48, DIN 40, OUT 46</td></tr>
           <tr><td>Ring light</td><td>Data 14, plus 5V</td></tr>
           <tr><td>Yellow button</td><td>21</td></tr>
-          <tr><td>Ground</td><td>Screen, ring and button joined, then one wire to GND</td></tr>
-        </table>
-        <p class="p" style="margin-top: 24px">Touch was the tricky one. It could share pins with the screen, or it could take the memory card’s pins. I gave it its own pins, so the wires just push on, and the photobooth doesn’t save to a card.</p>
-
-      </section>
-
-      <section id="pb-fixes" style="margin-top: 72px">
-        <h2 class="h2">What went wrong</h2>
-        <table class="tb" aria-label="Problems and fixes">
-          <tr><th scope="col">Problem</th><th scope="col">What I did</th></tr>
-          <tr><td>The ring light’s pads came off</td><td>The stiff jumper pins pulled the tiny copper pads off the board. I switched to a ring that comes with its wires attached.</td></tr>
-          <tr><td>The mirror looked wrong</td><td>Swapped it for a small screen.</td></tr>
-          <tr><td>Screen pins hit the printer</td><td>Reworked the layout around the screen, the printer and the wires.</td></tr>
-          <tr><td>“Couldn’t connect to printer”</td><td>The printer only talks to one device at a time, so my phone has to let go of it first.</td></tr>
-          <tr><td>Prints too faded, then too dark</td><td>Changed the heat, the contrast and the dot pattern, one print at a time.</td></tr>
+          <tr><td>Ground</td><td>Shared by the screen, ring light and button</td></tr>
         </table>
       </section>
 
-      <section id="pb-mine" style="margin-top: 72px">
-        <h2 class="h2">What I did</h2>
-        <table class="tb" aria-label="My part of the project">
-          <tr><th scope="col">Area</th><th scope="col">What I did</th></tr>
-          <tr><td>Idea</td><td>Came up with it, chose the parts and decided how it should look and work.</td></tr>
-          <tr><td>Case</td><td>Designed every part of it in Onshape.</td></tr>
-          <tr><td>Electronics</td><td>Soldered the ring light and button, and wired everything to the board.</td></tr>
-          <tr><td>Testing</td><td>Printed strips, spotted what was off and decided what to change.</td></tr>
-          <tr><td>Code</td><td>Written with help from Claude, an AI assistant. I planned the features and tested them on the board.</td></tr>
+      <section id="pb-look" style="margin-top: 72px">
+        <h2 class="h2">Getting the prints right</h2>
+        <p class="p">A thermal printer can only make black dots, so every grey in a photo is really a pattern of dots. Get the pattern wrong and faces look strange. This took more tries than anything else.</p>
+        <table class="tb tb3" aria-label="Print versions">
+          <tr><th scope="col">Try</th><th scope="col">Change</th><th scope="col">How it came out</th></tr>
+          <tr><td>1</td><td style="color: #FFFFFF">Sharpened photos</td><td>Faces looked like spooky pencil etchings.</td></tr>
+          <tr><td>2</td><td style="color: #FFFFFF">A new dot pattern</td><td>Even worse.</td></tr>
+          <tr><td>3</td><td style="color: #FFFFFF">Softer greys</td><td>Very good. This became the look to aim for.</td></tr>
+          <tr><td>4</td><td style="color: #FFFFFF">Printing from the photobooth</td><td>Squished, then faded with too many dots.</td></tr>
+          <tr><td>5</td><td style="color: #FFFFFF">More heat</td><td>Way too dark.</td></tr>
+          <tr><td>6</td><td style="color: #7CF2B0">Less heat, cleaner dots</td><td>Between the two, close to the printer’s normal setting.</td></tr>
         </table>
       </section>
 
-      <section id="pb-next" style="margin-top: 72px">
-        <h2 class="h2">What’s next</h2>
-        <p class="p">I want guests to be able to keep a copy on their phone. The photobooth would make its own little Wi-Fi network, and a QR code on the screen would open your strip, ready to save. It would work anywhere, even without internet.</p>
-
+      <section id="pb-learned" style="margin-top: 72px">
+        <h2 class="h2">What I learned</h2>
+        <ul style="margin: 16px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.8; color: #E2D8F5">
+          <li>Buying a part with its wires attached can be the smarter choice. It saved me from fixing the same break again and again.</li>
+          <li>A part is bigger than it looks from the front. The pins, plugs and wires behind it need room in the CAD model too.</li>
+          <li>A strip can look great on a screen and wrong on paper, so the only real test is to print it.</li>
+          <li>The simplest version is often best. I tried a much stronger skin filter, then went straight back to the gentle one.</li>
+        </ul>
       </section>
 
       <footer style="margin-top: 80px; padding-top: 24px; border-top: 1px solid rgba(201,166,240,0.25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #8E7EB8">
