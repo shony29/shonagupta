@@ -22,8 +22,10 @@
         node.replaceWith(anchor);
         const list = evalHole(Object.assign({}, comp.__vals, extra), m[1]) || [];
         let after = anchor;
-        list.forEach((item) => {
+        list.forEach((item, n) => {
           const ex = Object.assign({}, extra, { [as]: item });
+          // keep each row's item up to date when the page's state changes
+          binds.push({ extra, run: (s) => { const l = evalHole(s, m[1]); if (l && l[n] !== undefined) Object.assign(ex, extra, { [as]: l[n] }); } });
           tplNodes.forEach((t) => { const c = t.cloneNode(true); after.after(c); after = c; walk(c, ex); });
         });
         return;

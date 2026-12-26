@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120C22">
+<title>Side quests · Shona Gupta</title>
+<meta name="description" content="Small projects Shona has built along the way.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFC9A8}a:hover{color:#FFFFFF}
+.sign{transition:transform .15s}
+.sign:hover{transform:translate(-50%,-3px) rotate(-2deg)}
+.go:hover{background:#FFFFFF !important;color:#120C22 !important}
+.sign:focus-visible,.go:focus-visible,.pbtn:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.pbtn:hover{background:#F6D8E2 !important;color:#2A1B4D !important}
+.box{animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{opacity:.6;margin-top:8px}}
+@media (prefers-reduced-motion: reduce){.box{animation:none}.sign{transition:none}}
+</style>
+<style>html{background:#120C22}body{margin:0}
+.sq{height:100vh !important;height:100dvh !important;min-height:520px}
+@media (max-height:720px) and (min-width:861px){.sq>.box{top:18px !important;padding:14px 20px !important}}
+@media (min-width:861px) and (max-width:1220px){.sq>.box{left:auto !important;right:28px;transform:none !important;width:min(680px,calc(100% - 330px)) !important}}
+@media (max-width:860px){
+ .sq{height:auto !important;min-height:100vh !important;min-height:100dvh !important;overflow:visible !important}
+ .sq>.scene{position:relative !important;height:66vh !important;min-height:430px}
+ .sq>.hd{left:max(20px,env(safe-area-inset-left)) !important;top:max(14px,env(safe-area-inset-top)) !important;max-width:300px !important}
+ .sq>.box{position:relative !important;left:auto !important;top:auto !important;transform:none !important;width:auto !important;max-width:640px;margin:-44px max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) !important;gap:16px !important;padding:16px !important}
+ .sq>.bar{display:none !important}
+}
+@media (min-width:664px) and (max-width:860px){.sq>.box{margin-left:auto !important;margin-right:auto !important}}
+</style>
+<script src="/dc-lite.js"></script>
+</head>
+<body>
+<div id="app">
+<div class="sq" style="width: 100%; height: 800px; position: relative; overflow: hidden; background: #120C22; font-family: 'JetBrains Mono', monospace; color: #FFF3F8">
+  <div class="scene" ref="{{scRef}}" style="position: absolute; inset: 0; overflow: hidden">
+    <canvas ref="{{cvRef}}" width="1280" height="800" onClick="{{stroll}}" role="img" aria-label="A boardwalk at dusk drawn in glowing letters. Shona walks between lamps with wooden signs." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+    <canvas ref="{{glRef}}" width="320" height="200" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; opacity: 0.6"></canvas>
+    <sc-for list="{{signs}}" as="s" hint-placeholder-count="1">
+      <button type="button" class="sign" onClick="{{s.go}}" aria-label="Walk to {{s.label}}" aria-current="{{s.cur}}" style="position: absolute; left: calc(({{s.x}} + 0.5 - var(--ox, 0)) * var(--p, 10px)); top: calc((41 - var(--oy, 0)) * var(--p, 10px)); transform: translateX(-50%); min-height: 40px; padding: 0 12px; border: 3px solid #2A1B4D; background: {{s.bg}}; color: #2A1B4D; font-family: 'Silkscreen', monospace; font-size: 11px; cursor: pointer; white-space: nowrap; box-shadow: 3px 3px 0 #1A1030">{{s.label}}</button>
+    </sc-for>
+  </div>
+
+  <header class="hd" style="position: absolute; left: 32px; top: 16px; max-width: 250px">
+    <a href="/" style="display: inline-block; padding: 6px 0; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">← back to home</a>
+    <h1 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: #FFFFFF">Side quests</h1>
+    <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #E2D4F7">Walk the boardwalk. Every sign is a small project.</p>
+  </header>
+
+  <main class="box" style="position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: 680px; box-sizing: border-box; padding: 18px 22px; background: rgba(22,15,43,0.93); border: 3px solid #F6D8E2; box-shadow: 6px 6px 0 #5A3CC8; display: flex; gap: 20px" aria-live="polite">
+    <canvas class="mini" ref="{{miRef}}" width="204" height="276" role="img" aria-label="{{r.alt}}" style="width: 102px; height: 138px; flex: none; display: block"></canvas>
+    <div style="flex: 1; min-width: 0">
+      <div style="font-family: 'Silkscreen', monospace; font-size: 12px; color: {{r.c}}">{{r.when}}</div>
+      <h2 style="margin: 4px 0 0; font-family: 'Pixelify Sans', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05; color: #FFFFFF">{{r.name}}</h2>
+      <p style="margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #F3E6FF">{{r.text}}</p>
+<sc-if value="{{r.open}}">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px">
+        <a class="go" href="/photobooth" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; background: #FFC9A8; color: #120C22; font-family: 'Silkscreen', monospace; font-size: 12px; text-decoration: none">See inside and try it →</a>
+      </div>
+</sc-if>
+    </div>
+  </main>
+
+  <div class="bar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 36px; display: flex; align-items: center; gap: 24px; padding: 0 24px; background: rgba(14,9,30,0.92); font-size: 12px; color: #CDB8F0">
+    <span style="color: #FFFFFF">boardwalk.js</span>
+    <span><span style="color: #7CF2B0">●</span> {{status}}</span>
+    <span class="tip" style="margin-left: auto">click the boardwalk to go for a walk</span>
+  </div>
+</div>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, walking: false, at: -1 }; this.P = [26, 64, 102]; this.hx = 34; this.tx = 60; }
+  begin() {
+    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.stop();
+    if (this.mq.matches) this.hx = this.tx;
+    if (document.fonts && !this.fontHook) { this.fontHook = true; document.fonts.ready.then(() => { this.amap = null; this.prev = null; }); }
+    let last = 0;
+    const loop = (ms) => {
+      this.raf = requestAnimationFrame(loop);
+      if (!this.cv || ms - last < 70) return;
+      const dt = last ? Math.min(0.15, (ms - last) / 1000) : 0; last = ms;
+      const d = this.tx - this.hx, go = Math.abs(d) > 0.05;
+      if (go) this.hx = this.mq.matches ? this.tx : this.hx + Math.sign(d) * Math.min(Math.abs(d), 16 * dt);
+      const at = this.P.findIndex((q) => Math.abs(q - this.hx) < 7);
+      if (go !== this.state.walking || at !== this.state.at) {
+        const n = !go && this.state.walking ? this.lamps.indexOf(at) : -1;   // stopping at a lamp opens its card
+        if (n >= 0) this.lamp = at;
+        this.setState(n >= 0 ? { walking: go, at, i: n } : { walking: go, at });
+      }
+      this.draw(this.mq.matches ? 1 : ms / 1000); const m = this.state.i ? 'froyo' : 'mini'; this[m](this.mq.matches ? (this.state.i ? 6.4 : 1) : ms / 1000);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  // the photobooth on the card, one letter per spot
+  mini(t) {
+    const cv = this.mi; if (!cv) return;
+    const k = t % 6, f = [3.6, 4.2, 4.8].some((q) => k >= q && k < q + 0.2) ? 1 : 0, n = k >= 1.8 && k < 3.6 ? 3 - Math.floor((k - 1.8) / 0.6) : 0;
+    const key = f + ':' + n + ':' + (this.amap ? 1 : 0); if (this.mk === key) return; this.mk = key;
+    const g = cv.getContext('2d'), P = 12, o = {}, put = (x, y, ch, c, b) => { o[x + ',' + y] = [x, y, ch, c, b || 0]; };
+    g.clearRect(0, 0, 204, 276); g.font = '700 13.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const edge = '#FFFFFF', dark = '#A79FBE', gold = '#FF7DB5', ring = f ? '#FFFFFF' : '#FFE7B8';
+    for (let y = 5; y <= 22; y++) for (let x = 0; x <= 16; x++) put(x, y, y === 5 || y === 22 ? '=' : x === 0 || x === 12 || x === 16 ? '|' : ':', y === 5 || y === 22 || x === 0 || x === 12 || x === 16 ? edge : dark);
+    for (let y = 7; y <= 13; y++) for (let x = 2; x <= 10; x++) { const d = Math.hypot(x - 6, y - 10); if (Math.abs(d - 3) < 0.5) put(x, y, 'o', ring, f ? 14 : 5); else if (d < 3) put(x, y, ':', f ? '#FFE7B8' : dark); }
+    put(6, 10, '@', '#9EE8FF', 5);
+    for (let y = 15; y <= 18; y++) for (let x = 2; x <= 10; x++) put(x, y, '=', f ? '#FFFFFF' : '#6C9BFF', f ? 8 : 2);
+    if (n) { put(5, 16, '[', '#FFFFFF', 4); put(6, 16, String(n), '#FFFFFF', 8); put(7, 16, ']', '#FFFFFF', 4); }
+    for (let x = 3; x <= 9; x++) put(x, 20, '_', '#F6D8E2');
+    'PHOTOBOOTH'.split('').forEach((q, i) => put(14, 8 + i, q, gold, 4));
+    for (let x = 1; x <= 15; x++) put(x, 4, x % 3 === 2 ? 'o' : '*', gold, 3);
+    for (let x = 4; x <= 12; x++) put(x, 3, '#', '#7F72A6');
+    [[4, 9, 2], [5, 7, 1], [7, 3, 0]].forEach(([x0, w, y]) => { for (let x = 0; x < w; x++) put(x0 + x, y, y === 1 && x === 1 ? '*' : '@', y === 1 && x === 1 ? '#FFFFFF' : '#FF7DB5', 5); });
+    Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
+  }
+  // the topping machine: a cup rides the belt under three toppings, one letter per spot
+  froyo(t) {
+    const cv = this.mi; if (!cv) return;
+    const k = t % 10, S = [[0, -3], [1, 3], [2.6, 3], [3.4, 8], [5, 8], [5.8, 13], [7.4, 13], [8.6, 21], [10, 21]];
+    let q = 0; while (q < S.length - 2 && k >= S[q + 1][0]) q++;
+    const cx = Math.round(S[q][1] + (S[q + 1][1] - S[q][1]) * (k - S[q][0]) / (S[q + 1][0] - S[q][0]));
+    const at = [1, 3.4, 5.8].findIndex((a) => k >= a && k < a + 1.6), into = at < 0 ? 0 : k - [1, 3.4, 5.8][at], fall = at >= 0 && into < 1.3 ? Math.floor(into * 8) : -1;
+    const done = [1, 3.4, 5.8].filter((a) => k >= a + 0.7).length;
+    const key = 'f' + cx + ':' + fall + ':' + done + ':' + at + (this.amap ? 1 : 0); if (this.mk === key) return; this.mk = key;
+    const g = cv.getContext('2d'), P = 12, o = {}, put = (x, y, ch, c, b) => { o[x + ',' + y] = [x, y, ch, c, b || 0]; };
+    g.clearRect(0, 0, 204, 276); g.font = '700 13.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const edge = '#A897E0', dark = '#4A3F6E', T = [['o', '#FF7A5C'], ['%', '#C79A78'], ['*', '#FFD24A']], X = [3, 8, 13];
+    for (let y = 7; y <= 14; y++) { put(0, y, '|', edge); put(16, y, '|', edge); }
+    for (let x = 0; x <= 16; x++) { put(x, 5, '=', edge); put(x, 15, (((x - cx) % 3) + 3) % 3 ? '=' : 'o', '#9EE8FF', 2); put(x, 16, '=', edge); put(x, 22, '=', edge); }
+    for (let y = 17; y <= 21; y++) for (let x = 0; x <= 16; x++) put(x, y, x === 0 || x === 16 ? '|' : ':', x === 0 || x === 16 ? edge : dark);
+    X.forEach((c, n) => {
+      const [ch, col] = T[n];
+      for (let y = 1; y <= 4; y++) { const w = y < 4 ? 2 : 1; for (let x = -w; x <= w; x++) put(c + x, y, Math.abs(x) === w ? (y < 4 ? '|' : x < 0 ? '\\' : '/') : ch, Math.abs(x) === w ? edge : col, Math.abs(x) === w ? 0 : 3); }
+      put(c, 5, 'v', at === n ? '#FFFFFF' : edge, at === n ? 6 : 0); put(c, 6, at === n ? ':' : '-', at === n ? '#FFFFFF' : edge);
+      put(c, 21, 'o', at === n ? col : '#CDB8F0', at === n ? 8 : 0);
+    });
+    if (fall >= 0) for (let y = 7; y <= 8; y++) if ((y + 2 - fall % 2) % 2) put(X[at], y, T[at][0], T[at][1], 5);
+    const cup = ['..@..', '.@@@.', '@@@@@', 'U===U', '.U=U.'], spot = [[1, 1], [2, 0], [3, 1]];
+    cup.forEach((row, y) => row.split('').forEach((c, x) => { const px = cx + x - 2; if (c === '.' || px < 1 || px > 15) return; put(px, 10 + y, c === 'U' ? (x < 2 ? '\\' : '/') : c, c === '@' ? '#FFF6EA' : '#B9A5FF', c === '@' ? 4 : 2); }));
+    for (let n = 0; n < done; n++) [spot[n], [n * 2, 2]].forEach(([x, y]) => { const px = cx + x - 2; if (px >= 1 && px <= 15) put(px, 10 + y, T[n][0], T[n][1], 4); });
+    '[ SOON! ]'.split('').forEach((c, i) => { if (c !== ' ') put(4 + i, 19, c, '#F6AACD', 5); });
+    Object.values(o).forEach(([x, y, ch, c, b]) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = b; g.fillText(ch, x * P + 6, y * P + 6.5); });
+  }
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+  componentWillUnmount() { this.stop(); }
+  draw(t) {
+    const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth, chh = cv.clientHeight;
+    if (!cw || !chh) return;
+    const pw = Math.round(cw * dpr), ph = Math.round(chh * dpr), P = Math.ceil(Math.max(6, chh / 80, cw / 230) * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; this.prev = null; }
+    const g = cv.getContext('2d'), W = Math.ceil(pw / P), H = Math.min(80, Math.ceil(ph / P));
+    const nar = W < 92; if (nar !== !!this.nar) { this.nar = nar; const a = this.P, b = nar ? [18, 48, 80] : [26, 64, 102], l = this.lamp === undefined ? 1 : this.lamp; this.P = b; this.tx += b[l] - a[l]; this.hx += b[l] - a[l]; this.setState({ nar }); }
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ox = Math.round(64 - W / 2), oy = clamp(Math.round(48 - H / 2), 0, 80 - H);
+    if (this.sc) { const q = this.sc.style, k = P / dpr + 'px'; if (this.lp !== k + ox + oy) { this.lp = k + ox + oy; q.setProperty('--p', k); q.setProperty('--ox', ox); q.setProperty('--oy', oy); } }
+    this.map = { ox, P: P / dpr };
+    if (!this.prev || this.prev.length !== W * H) { this.prev = new Array(W * H); g.fillStyle = '#120C22'; g.fillRect(0, 0, pw, ph); }
+    if (!this.amap || this.amap.size > 4000 || this.aP !== P) {
+      this.atlas = this.atlas || document.createElement('canvas'); this.atlas.width = P * 64; this.atlas.height = P * 64; this.amap = new Map(); this.aP = P;
+      const a = this.atlas.getContext('2d'); a.textBaseline = 'top'; a.font = '700 ' + (P * 1.1).toFixed(1) + 'px "JetBrains Mono", monospace';
+    }
+    const amap = this.amap, atlas = this.atlas, ac = atlas.getContext('2d'), prev = this.prev;
+    const ramp = '.:-=+*#%@';
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const sky = (v) => v < 0.36 ? mix([28, 17, 58], [104, 60, 154], v / 0.36) : mix([104, 60, 154], [226, 128, 172], Math.min(1, (v - 0.36) / 0.14));
+    const HZ = 0.5, DT = 59, DB = 63, posts = this.P, walk = this.state.walking, hx = Math.round(this.hx);
+    const lit = posts.map((q) => Math.max(0, Math.min(1, 1.6 - Math.abs(q - this.hx) / 9)));
+    lit[1] = Math.max(lit[1], 0.75);   // the Photobooth lamp is always on
+    lit[2] = Math.max(lit[2], 0.35);   // the coming soon lamp glows softly
+    const ov = {}, put = (x, y, ch, c) => { ov[x + ',' + y] = { ch, c }; };
+    const hero = ['.HHH.', 'HSSSH', 'HSSSH', 'HHPHH', '.PPP.', 'PPPPP', '.PPP.'].concat(walk && Math.floor(t * 8) % 2 ? ['.L.L.', 'L...L'] : ['.L.L.', '.L.L.']);
+    const hc = { H: [92, 74, 80], S: [214, 146, 108], P: [252, 190, 214], L: [150, 124, 200] };
+    hero.forEach((row, y) => row.split('').forEach((q, x) => { if (hc[q]) put(hx + x - 2, DT - 9 + y, q === 'S' ? 'o' : q === 'H' ? '@' : '#', hc[q]); }));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const X = x + ox, Y = y + oy, u = X / 128, v = Y / 80, h = hash(X, Y);
+      let c, ch = null;
+      let lampD = 99, li = 0; for (let q = 0; q < 3; q++) { const d = Math.hypot(X - posts[q], (Y - 37) * 1.1); if (d < lampD) { lampD = d; li = q; } }
+      const pi = posts.findIndex((p) => Math.abs(X - p) <= 1), o = ov[X + ',' + Y];
+      if (o) { c = o.c; ch = o.ch; }
+      else if (Y === DT - 4) { c = [128, 88, 110]; ch = '-'; }
+      else if (Y > DT - 4 && Y < DT && ((X % 8) + 8) % 8 === 4) { c = [128, 88, 110]; ch = '|'; }
+      else if (pi >= 0 && X === posts[pi] && Y >= 39 && Y < DT) { c = [84, 60, 116]; ch = '#'; }
+      else if (pi >= 0 && Y >= 33 && Y <= 38) {
+        if (Y === 33 || Y === 38) { c = [84, 60, 116]; ch = Y === 33 ? '^' : '='; }
+        else { const f = Math.max(0.08, lit[pi] * (0.94 + 0.06 * Math.sin(t * 9 + h * 6))); c = mix([60, 42, 84], X === posts[pi] ? [255, 248, 220] : [255, 190, 110], f); ch = X === posts[pi] ? '@' : '#'; }
+      }
+      else if (Y >= DT && Y <= DB) { c = ((X % 6) + 6) % 6 === 0 ? [96, 64, 86] : mix([150, 104, 120], [176, 126, 136], h * 0.5); ch = Y === DT ? '=' : (((X % 6) + 6) % 6 === 0 ? '|' : '='); }
+      else if (Y > DB && Y < 72 && ((X % 12) + 12) % 12 === 2) { c = [56, 36, 70]; ch = '|'; }
+      else if (v < HZ) {
+        const hill = 0.47 + 0.014 * Math.sin(u * 6 + 2) + 0.01 * Math.sin(u * 21);
+        if (v > hill) c = mix([66, 42, 106], [120, 74, 140], (v - hill) / 0.04 * 0.4);
+        else { c = sky(v); if (v < 0.4 && h > 0.988) { const b = 0.5 + 0.5 * Math.sin(t * 2 + h * 80); c = mix(c, [255, 245, 255], b); ch = b > 0.8 ? '*' : '+'; } }
+      } else {
+        const q = (v - HZ) / (1 - HZ); c = mix(sky(HZ - (v - HZ) * 0.8), [32, 20, 64], 0.32 + q * 0.35);
+        const rip = Math.sin(v * 130 - t * 2.6 + u * 12 + h * 2);
+        if (lit[li] > 0.1 && Math.abs(X - posts[li]) <= 2 && rip > 0.2 && Y > DB) { c = mix(c, [255, 200, 140], 0.65 * lit[li]); ch = '~'; }
+        else if (rip > 0.93) { c = mix(c, [246, 216, 226], 0.3); ch = '-'; }
+      }
+      if (lampD < 18 && !o && lit[li] > 0) { const e = Math.pow(1 - lampD / 18, 1.4); c = mix(c, [255, 206, 150], 0.68 * lit[li] * e); if (!ch && e * lit[li] > 0.35 && h > 0.6) ch = '*'; }
+      const L = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
+      if (!ch) ch = ramp[Math.min(8, Math.floor(Math.pow(L, 0.85) * 9))];
+      const gy = (c[0] + c[1] + c[2]) / 3, S = gy > 170 ? 1.25 : 1.55, B = gy > 170 ? 1 : 1.32, warm = c[0] > c[2] ? 1.12 : 1, n = (z) => Math.max(0, Math.min(255, z)) & 240;
+      const key = ch + 'rgb(' + n((gy + (c[0] - gy) * S) * B * warm + 6) + ',' + n((gy + (c[1] - gy) * S) * B + 2) + ',' + n((gy + (c[2] - gy) * S) * B + 10) + ')', i = y * W + x;
+      if (prev[i] === key) continue;
+      prev[i] = key;
+      let slot = amap.get(key);
+      if (slot === undefined) { slot = amap.size % 4096; amap.set(key, slot); const sx = (slot % 64) * P, sy = Math.floor(slot / 64) * P; ac.save(); ac.beginPath(); ac.rect(sx, sy, P, P); ac.clip(); ac.fillStyle = '#120C22'; ac.fillRect(sx, sy, P, P); ac.fillStyle = key.slice(1); ac.fillText(key[0], sx + P * 0.17, sy); ac.restore(); }
+      g.drawImage(atlas, (slot % 64) * P, Math.floor(slot / 64) * P, P, P, x * P, y * P, P, P);
+    }
+    if (this.gl) { const gw = Math.ceil(cw / 4), gh = Math.ceil(chh / 4); if (this.gl.width !== gw || this.gl.height !== gh) { this.gl.width = gw; this.gl.height = gh; } const x = this.gl.getContext('2d'); x.filter = 'blur(1.3px)'; x.clearRect(0, 0, gw, gh); x.drawImage(cv, 0, 0, gw, gh); }
+  }
+  renderVals() {
+    if (!this._ref) { this._ref = (el) => { this.cv = el; if (el) this.begin(); else this.stop(); }; this._gl = (el) => { this.gl = el; }; this._mi = (el) => { this.mi = el; this.mk = null; }; this._sc = (el) => { this.sc = el; this.lp = null; }; }
+    const Q = [
+      { name: 'Photobooth', sign: 'Photobooth', lamp: 1, open: true, c: '#FFC9A8', on: '#FFC9A8', off: '#D9B08F', when: 'Dec 2026', text: 'A little photobooth that sits on a table. Press the big button, smile through the countdown, and your strip prints on thermal paper.', alt: 'The photobooth drawn in glowing letters: a tall white case with a pink button on top, a ring light, a screen, a paper slot, and PHOTOBOOTH down the side.' },
+      { name: 'Froyo topping machine', sign: 'Froyo', lamp: 2, open: false, c: '#F6AACD', on: '#F6AACD', off: '#D08FB0', when: 'Coming soon', text: 'A little machine that adds the toppings to your frozen yogurt for you. I’m still working on this one. Stay tuned!', alt: 'A topping machine drawn in glowing letters. A cup of frozen yogurt rides a belt under three toppings, and a small screen says soon.' }
+    ];
+    this.lamps = Q.map((q) => q.lamp);
+    const S = this.state, to = (n) => { this.tx = n; };
+    return {
+      cvRef: this._ref, glRef: this._gl, scRef: this._sc, miRef: this._mi, r: Q[S.i],
+      stroll: (e) => { const m = this.map; if (!m || !this.cv) return; const b = this.cv.getBoundingClientRect(); to(Math.max(m.ox + 4, Math.min(m.ox + b.width / m.P - 4, Math.round(m.ox + (e.clientX - b.left) / m.P)))); },
+      signs: Q.map((q, j) => ({ label: q.sign, x: this.P[q.lamp], cur: j === S.i ? 'true' : 'false', bg: S.at === q.lamp ? q.on : q.off, go: () => { this.lamp = q.lamp; to(this.P[q.lamp] - 4); this.setState({ i: j }); } })),
+      status: S.walking ? 'Shona is out for a walk…' : S.at === 1 ? 'at the Photobooth lamp' : S.at === 2 ? 'at the Froyo lamp' : S.at >= 0 ? 'this lamp is saved for the next side quest' : 'enjoying the view'
+    };
+  }
+}
+
+mountDC(document.getElementById('app'), Component);
+
+</script>
+</body>
+</html>
